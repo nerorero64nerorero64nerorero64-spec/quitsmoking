@@ -79,7 +79,7 @@ input,select,textarea{font-size:max(16px,1rem)}input[type=range]{padding:0;accen
 <div id="onb"><div class="card"><img src="assets/logo.png" alt="شعار Pharmedex"><h1 id="onbT"></h1><p class="lead" id="onbD"></p><div class="dots" id="onbDots"></div>
 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="onbNext">التالي</button><button class="btn g" onclick="endOnb('quiz')">اختبار مجاني</button><button class="btn g" onclick="endOnb('packages')">استعراض البرامج</button><button class="btn g" onclick="endOnb('home')">دخول</button></div></div></div>
 
-<div class="demo" data-t="demo">نسخة أولى — الطلب والدفع عبر ONEPAY وواتساب 0912591010. لوحات الطبيب والإدارة بيانات وهمية للعرض. لا تُدخل بيانات صحية حساسة هنا.</div>
+<div class="demo" data-t="demo">نسخة أولى — الطلب والدفع عبر ONEPAY وواتساب 0912591010. لا تُدخل بيانات صحية حساسة هنا.</div>
 <header><img src="assets/logo.png" alt=""><div><b>Pharmedex Quit</b><small>Medicine · Pharmacy · Nutrition</small></div><div class="sp"></div>
 <button class="ib" onclick="fz(-1)" title="تصغير الخط">A−</button><button class="ib" onclick="fz(1)" title="تكبير الخط">A+</button>
 <button class="ib" onclick="theme()" title="الوضع الفاتح/الداكن">◐</button><button class="ib" onclick="lang()" id="lb">EN</button></header>
@@ -102,12 +102,12 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};functi
 const $=s=>document.querySelector(s);
 const lyd=d=>(Math.round(d)/1000).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:3})+' د.ل';
 const N=n=>'<bdi class="num">'+n.toLocaleString('en-US')+'</bdi>';
-const T={en:{home:'Home',quiz:'Free test',savings:'Savings',sos:'SOS',journey:'My journey',recovery:'Recovery',challenges:'Challenges',slip:'I smoked',packages:'Packages',booking:'Appointments',patients:'Patients',fu:'Follow-up',dash:'Dashboard',pay:'Payments',fin:'Finance',docs:'Project docs',patient:'Patient',doctor:'Doctor',admin:'Admin',demo:'Early version — orders and payment via ONEPAY and WhatsApp 0912591010. Doctor and admin views show sample data. Do not enter sensitive health data here.'}};
+const T={en:{home:'Home',quiz:'Free test',savings:'Savings',sos:'SOS',journey:'My journey',recovery:'Recovery',challenges:'Challenges',slip:'I smoked',packages:'Packages',booking:'Appointments',patients:'Patients',fu:'Follow-up',dash:'Dashboard',pay:'Payments',fin:'Finance',docs:'Project docs',patient:'Patient',doctor:'Doctor',admin:'Admin',demo:'Early version — orders and payment via ONEPAY and WhatsApp 0912591010. Do not enter sensitive health data here.'}};
 const tr=(k,ar)=>S.L==='en'&&T.en[k]?T.en[k]:ar;
 const NAV={patient:[['home','الرئيسية'],['quiz','الاختبار المجاني'],['savings','التوفير وبنك الدخان'],['journey','رحلتي 90 يوم'],['recovery','التعافي'],['challenges','التحديات'],['slip','دخنت سيجارة'],['packages','الباقات'],['booking','المواعيد']],
  doctor:[['patients','المرضى'],['fu','المتابعة والتنبيهات'],['booking','المواعيد']],
  admin:[['dash','لوحة الإدارة'],['pay','الدفع والفواتير'],['fin','المالية ونقطة التعادل'],['packages','الباقات'],['docs','وثائق المشروع']]};
-function nav(){
+addEventListener('hashchange',()=>render());function nav(){const staff=location.hash=='#staff';if(!staff&&S.role!='patient'){S.role='patient';S.view='home'}$('#roles').style.display=staff?'':'none';
  $('#roles').innerHTML=[['patient','المريض'],['doctor','الطبيب'],['admin','الإدارة']].map(([k,a])=>`<button class="${S.role==k?'on':''}" onclick="role('${k}')">${tr(k,a)}</button>`).join('')+'<span class="tag" style="align-self:center">تبديل الأدوار للعرض فقط — في الإنتاج لكل دور حساب وصلاحيات</span>';
  const items=NAV[S.role].map(([k,a])=>`<button class="${S.view==k?'on':''}" onclick="go('${k}')">${tr(k,a)}</button>`).join('');
  $('#side').innerHTML=items+(S.role=='patient'?`<button class="sos" onclick="go('sos')">SOS — رغبة قوية</button>`:'');
@@ -232,7 +232,7 @@ function buy(i){const p=PK[i];$('#buy').innerHTML=`<div class="card" style="marg
 function pay(i){if(!(c1.checked&&c2.checked&&c3.checked))return pe.textContent='يلزم قبول الموافقات الثلاث منفصلة.';
 if(S.payments.some(p=>p.user=='أنت (تجريبي)'&&p.pkg==PK[i][0]&&p.status=='Pending'))return pe.textContent='عندك طلب لنفس الباقة بانتظار المراجعة.';
 const id='INV-'+(1001+S.payments.length);S.payments.push({id,user:'أنت (تجريبي)',pkg:PK[i][0],amt:PK[i][2],status:'Pending',ref:pm.value.split(' ')[0]});save();
-$('#buy').innerHTML=`<div class="card note okn" style="margin-top:16px">أُنشئت الفاتورة <b><bdi>${id}</bdi></b> بحالة <span class="st Pending">Pending</span>. يُفعَّل الاشتراك فقط بعد تحقق الموظف من وصول المبلغ (جرّب من دور «الإدارة» ← الدفع).<br>حوّل عبر ONEPAY على الرقم <b><bdi>0912591010</bdi></b>، وبعد التحويل تواصل معنا على <a href="https://wa.me/218912591010" style="color:var(--pk);font-weight:700">واتساب <bdi>0912591010</bdi></a>.</div>`}
+$('#buy').innerHTML=`<div class="card note okn" style="margin-top:16px">أُنشئت الفاتورة <b><bdi>${id}</bdi></b> بحالة <span class="st Pending">Pending</span>. يُفعَّل الاشتراك فقط بعد تحقق الموظف من وصول المبلغ.<br>حوّل عبر ONEPAY على الرقم <b><bdi>0912591010</bdi></b>، وبعد التحويل تواصل معنا على <a href="https://wa.me/218912591010" style="color:var(--pk);font-weight:700">واتساب <bdi>0912591010</bdi></a>.</div>`}
 
 const SL=['09:00','10:00','11:00','12:00','14:00','15:00'];
 V.booking=()=>`<h1>المواعيد</h1><p class="lead">توقيت Africa/Tripoli. حضوري في عيادة مرخصة؛ عن بُعد بعد التحقق من الترخيص.</p>
