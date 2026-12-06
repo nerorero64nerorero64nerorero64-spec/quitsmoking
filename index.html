@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#190B38"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pharmedex Quit"><link rel="apple-touch-icon" href="assets/logo.png"><link rel="icon" href="assets/logo.png"><meta name="description" content="Pharmedex Quit — برنامج 90 يوماً للإقلاع عن التدخين في ليبيا">
+<title>Pharmedex Quit — MVP تجريبي</title>
+<style>
+@font-face{font-family:Cairo;src:local("Cairo"),local("Cairo Regular")}
+:root{--ink:#190B38;--v:#7928FF;--p:#A855F7;--pk:#FF1493;--l:#D8B4FE;--w:#fff;--fs:16px;
+--bg:#0f0724;--card:#1d0f42;--card2:#271457;--tx:#f3ecff;--mu:#b9a7dc;--bd:#3a2470;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+[data-theme=light]{--bg:#f7f3ff;--card:#fff;--card2:#f1e9ff;--tx:#190B38;--mu:#5b4a80;--bd:#e2d4fb}
+*{box-sizing:border-box}html{font-size:var(--fs)}
+body{margin:0;font-family:Cairo,Tajawal,"Segoe UI",Tahoma,Inter,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+bdi,.num{font-family:Inter,"Segoe UI",sans-serif;unicode-bidi:isolate}
+button,input,select,textarea{font:inherit}
+.demo{background:var(--pk);color:#fff;text-align:center;font-size:.8rem;padding:4px 8px}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+header img{width:42px;height:42px;border-radius:50%}
+header b{font-size:1.1rem}header small{color:var(--l);display:block;font-size:.75rem}
+header .sp{flex:1}
+.ib{background:#ffffff1a;border:1px solid #ffffff33;color:#fff;border-radius:10px;padding:5px 10px;cursor:pointer}
+.roles{display:flex;gap:6px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.roles button,.tabs button{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:999px;padding:5px 14px;cursor:pointer}
+.roles button.on{background:var(--v);color:#fff;border-color:var(--v)}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 120px)}
+nav.side{background:var(--card);border-inline-end:1px solid var(--bd);padding:12px}
+nav.side button{display:block;width:100%;text-align:start;border:0;background:transparent;color:var(--tx);padding:9px 12px;border-radius:10px;cursor:pointer;margin-bottom:2px}
+nav.side button.on{background:linear-gradient(90deg,var(--v),var(--p));color:#fff}
+nav.side .sos{background:var(--pk);color:#fff;font-weight:700;margin-top:10px;text-align:center}
+main{padding:22px;max-width:1100px;width:100%}
+h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.2rem;margin:18px 0 8px}
+.lead{color:var(--mu);margin:0 0 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
+.kpi .v{font-size:1.8rem;font-weight:800;font-family:Inter,sans-serif;color:var(--p)}
+.kpi .k{color:var(--mu);font-size:.85rem}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:var(--card2);color:var(--mu);border:1px solid var(--bd)}
+.btn{background:linear-gradient(90deg,var(--v),var(--pk));color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn.s{padding:5px 12px;font-size:.85rem}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:.92rem}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--card2);color:var(--tx)}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:start}th{color:var(--mu);font-weight:600}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--v),var(--pk))}
+.note{border-inline-start:4px solid var(--warn);background:var(--card2);padding:10px 14px;border-radius:10px;font-size:.88rem;margin:12px 0}
+.alert{border-inline-start:4px solid var(--bad)}
+.okn{border-inline-start:4px solid var(--ok)}
+.st{padding:1px 9px;border-radius:99px;font-size:.78rem;font-weight:700}
+.Pending{background:#f59e0b33;color:#f59e0b}.UnderReview{background:#3b82f633;color:#60a5fa}.Paid{background:#22c55e33;color:#22c55e}.Rejected,.Cancelled{background:#ef444433;color:#f87171}.Refunded{background:#a855f733;color:#c084fc}
+.medal{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:14px;border:1px solid var(--bd);opacity:.4}
+.medal.got{opacity:1;background:linear-gradient(160deg,var(--v),var(--pk));color:#fff;border:0}
+.medal b{font-family:Inter;font-size:1.3rem}
+.tl{position:relative;padding-inline-start:22px}.tl div{position:relative;margin-bottom:12px}
+.tl div:before{content:"";position:absolute;inset-inline-start:-18px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--bd)}
+.tl div.done:before{background:var(--pk)}
+.pk{display:flex;flex-direction:column}.pk .pr{font-size:1.6rem;font-weight:800;font-family:Inter}.pk ul{padding-inline-start:18px;color:var(--mu);font-size:.9rem;flex:1}
+.pk.hl{border:2px solid var(--pk)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--bd);background:var(--card2);color:var(--tx);border-radius:999px;padding:6px 14px;cursor:pointer}.chips button.on{background:var(--v);color:#fff}
+#splash{position:fixed;inset:0;z-index:50;background:#190B38 url(assets/splash.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center;transition:opacity .5s}
+#splash div{background:#190b38cc;color:#fff;padding:16px 28px;border-radius:18px;margin-bottom:8vh;text-align:center}
+#onb{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#onb .card{max-width:460px;text-align:center}
+#onb img{width:110px;border-radius:50%}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--pk);width:22px;border-radius:9px}
+.big{font-size:3rem;font-weight:800;font-family:Inter;color:var(--pk);text-align:center}
+.mobnav{display:none}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav.side{display:none}.mobnav{display:flex;overflow:auto;gap:6px;padding:8px;background:var(--card);border-bottom:1px solid var(--bd)}.mobnav button{white-space:nowrap;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:999px;padding:5px 12px}.mobnav button.on{background:var(--v);color:#fff}main{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}*{-webkit-tap-highlight-color:transparent}
+.demo,header{padding-inline:max(12px,env(safe-area-inset-left))}.demo{padding-top:max(4px,env(safe-area-inset-top))}main{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+input,select,textarea{font-size:max(16px,1rem)}input[type=range]{padding:0;accent-color:#FF1493}input[type=checkbox]{accent-color:#7928FF}
+@media(max-width:760px){.btn,.chips button,.mobnav button,.roles button,.ib{min-height:44px}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}header small{display:none}header{gap:6px;padding-block:8px}.ib{padding:5px 8px}.roles .tag{display:none}.mobnav{position:sticky;top:58px;z-index:4;scrollbar-width:none}.mobnav::-webkit-scrollbar{display:none}h1{font-size:1.35rem}.kpi .v{font-size:1.5rem}.grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+</style>
+</head>
+<body>
+<div id="splash"><div><b style="font-size:1.3rem">Pharmedex Quit Smoking Program</b><br>90 يومًا نحو حياة بلا تدخين</div></div>
+<div id="onb"><div class="card"><img src="assets/logo.png" alt="شعار Pharmedex"><h1 id="onbT"></h1><p class="lead" id="onbD"></p><div class="dots" id="onbDots"></div>
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="onbNext">التالي</button><button class="btn g" onclick="endOnb('quiz')">اختبار مجاني</button><button class="btn g" onclick="endOnb('packages')">استعراض البرامج</button><button class="btn g" onclick="endOnb('home')">دخول</button></div></div></div>
+
+<div class="demo" data-t="demo">نسخة أولى — الطلب والدفع عبر ONEPAY وواتساب 0912591010. لوحات الطبيب والإدارة بيانات وهمية للعرض. لا تُدخل بيانات صحية حساسة هنا.</div>
+<header><img src="assets/logo.png" alt=""><div><b>Pharmedex Quit</b><small>Medicine · Pharmacy · Nutrition</small></div><div class="sp"></div>
+<button class="ib" onclick="fz(-1)" title="تصغير الخط">A−</button><button class="ib" onclick="fz(1)" title="تكبير الخط">A+</button>
+<button class="ib" onclick="theme()" title="الوضع الفاتح/الداكن">◐</button><button class="ib" onclick="lang()" id="lb">EN</button></header>
+<div class="roles" id="roles"></div>
+<div class="mobnav" id="mob"></div>
+<div class="layout"><nav class="side" id="side"></nav><main id="m"></main></div>
+
+<script>
+// ===== Demo state (localStorage فقط لبيانات تجريبية غير حساسة) =====
+const K='pmx-demo-v1';
+const S=Object.assign({role:'patient',view:'home',L:'ar',
+ quitDate:new Date(Date.now()-17*864e5).toISOString().slice(0,10),
+ perDay:20,packPrice:15000,packSize:20, // السعر بالدرهم (1/1000 د.ل)
+ smoked:[{d:new Date(Date.now()-4*864e5).toISOString(),n:1,trig:'قهوة'}],
+ cravings:[],goal:{name:'هاتف جديد',val:2500000,pct:50,saved:150000},
+ payments:[{id:'INV-1001',user:'مريض تجريبي 1',pkg:'Quit 90',amt:499000,status:'Paid',ref:'TRX-88123'},{id:'INV-1002',user:'مريض تجريبي 2',pkg:'Consultation',amt:75000,status:'UnderReview',ref:'TRX-88140'}],
+ appts:[{t:'2026-12-08T10:00',type:'متابعة الإقلاع',who:'د. (وهمي)',user:'مريض تجريبي 1'}],
+ sub:null},(()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}})());
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#7928FF;color:#fff;padding:10px 18px;border-radius:12px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const $=s=>document.querySelector(s);
+const lyd=d=>(Math.round(d)/1000).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:3})+' د.ل';
+const N=n=>'<bdi class="num">'+n.toLocaleString('en-US')+'</bdi>';
+const T={en:{home:'Home',quiz:'Free test',savings:'Savings',sos:'SOS',journey:'My journey',recovery:'Recovery',challenges:'Challenges',slip:'I smoked',packages:'Packages',booking:'Appointments',patients:'Patients',fu:'Follow-up',dash:'Dashboard',pay:'Payments',fin:'Finance',docs:'Project docs',patient:'Patient',doctor:'Doctor',admin:'Admin',demo:'Early version — orders and payment via ONEPAY and WhatsApp 0912591010. Doctor and admin views show sample data. Do not enter sensitive health data here.'}};
+const tr=(k,ar)=>S.L==='en'&&T.en[k]?T.en[k]:ar;
+const NAV={patient:[['home','الرئيسية'],['quiz','الاختبار المجاني'],['savings','التوفير وبنك الدخان'],['journey','رحلتي 90 يوم'],['recovery','التعافي'],['challenges','التحديات'],['slip','دخنت سيجارة'],['packages','الباقات'],['booking','المواعيد']],
+ doctor:[['patients','المرضى'],['fu','المتابعة والتنبيهات'],['booking','المواعيد']],
+ admin:[['dash','لوحة الإدارة'],['pay','الدفع والفواتير'],['fin','المالية ونقطة التعادل'],['packages','الباقات'],['docs','وثائق المشروع']]};
+function nav(){
+ $('#roles').innerHTML=[['patient','المريض'],['doctor','الطبيب'],['admin','الإدارة']].map(([k,a])=>`<button class="${S.role==k?'on':''}" onclick="role('${k}')">${tr(k,a)}</button>`).join('')+'<span class="tag" style="align-self:center">تبديل الأدوار للعرض فقط — في الإنتاج لكل دور حساب وصلاحيات</span>';
+ const items=NAV[S.role].map(([k,a])=>`<button class="${S.view==k?'on':''}" onclick="go('${k}')">${tr(k,a)}</button>`).join('');
+ $('#side').innerHTML=items+(S.role=='patient'?`<button class="sos" onclick="go('sos')">SOS — رغبة قوية</button>`:'');
+ $('#mob').innerHTML=items+(S.role=='patient'?`<button onclick="go('sos')" style="background:var(--pk);color:#fff">SOS</button>`:'');
+ document.querySelectorAll('[data-t]').forEach(e=>{if(S.L=='en')e.textContent=T.en[e.dataset.t]});
+}
+function role(r){S.role=r;S.view=NAV[r][0][0];render()}
+function go(v){S.view=v;render();scrollTo(0,0)}
+function render(){save();nav();$('#m').innerHTML=(V[S.view]||V.home)();(A[S.view]||(()=>{}))()}
+function fz(d){const c=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'));document.documentElement.style.setProperty('--fs',Math.min(22,Math.max(13,c+d))+'px')}
+function theme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme=='dark'?'light':'dark'}
+function lang(){S.L=S.L=='ar'?'en':'ar';const h=document.documentElement;h.dir=S.L=='ar'?'rtl':'ltr';h.lang=S.L;$('#lb').textContent=S.L=='ar'?'EN':'ع';render()}
+
+// ===== Calculations (integer dirhams) =====
+const cigCost=()=>Math.round(S.packPrice/S.packSize);
+const daysQuit=()=>Math.max(0,(Date.now()-new Date(S.quitDate))/864e5);
+const smokedTotal=()=>S.smoked.reduce((a,b)=>a+b.n,0);
+const lastSlip=()=>S.smoked.length?new Date(S.smoked[S.smoked.length-1].d):null;
+function streak(){const ls=lastSlip(),q=new Date(S.quitDate);const s=ls&&ls>q?ls:q;return Math.max(0,(Date.now()-s)/864e5)}
+function avoided(){return Math.max(0,Math.floor(daysQuit()*S.perDay)-smokedTotal())}
+function saved(){return (Math.floor(daysQuit()*S.perDay)-smokedTotal())*cigCost()}
+function proj(days,perDay=S.perDay,cost=cigCost()){return days*perDay*cost}
+
+const V={},A={};
+// ===== Patient =====
+V.home=()=>{const s=saved(),st=streak();return `<h1>أهلاً بك 👋</h1><p class="lead">لوحتك اليوم — الأرقام تقديرية من تسجيلك أنت، وليست قياسات طبية.</p>
+<div class="grid">
+<div class="card kpi"><div class="k">مدة الامتناع الحالية</div><div class="v" id="clk"></div><span class="tag">منذ آخر تعثر</span></div>
+<div class="card kpi"><div class="k">منذ تاريخ الإقلاع</div><div class="v">${N(Math.floor(daysQuit()))} يوم</div><span class="tag">تقدّم تراكمي لا يُلغى بالتعثر</span></div>
+<div class="card kpi"><div class="k">سجائر تجنّبتها (تقديري)</div><div class="v">${N(avoided())}</div></div>
+<div class="card kpi"><div class="k">${s>=0?'التوفير التقديري':'زيادة في الإنفاق'}</div><div class="v">${lyd(Math.abs(s))}</div></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><h2 style="margin-top:0">مرحلة البرنامج</h2>${phaseHTML()}</div>
+<div class="card"><h2 style="margin-top:0">مهام اليوم</h2>${['اشرب 8 أكواب ماء','مشي 20 دقيقة','سجّل شدة الرغبة','راجع أسباب إقلاعك'].map((t,i)=>`<label style="font-weight:400"><input type="checkbox" style="width:auto"> ${t}</label>`).join('')}</div>
+<div class="card"><h2 style="margin-top:0">العلاج المعتمد</h2><p class="lead">يظهر هنا فقط ما يسجله الطبيب بعد التقييم. التطبيق لا يصدر وصفات.</p><span class="tag">لا يوجد علاج مسجل (تجريبي)</span>
+<h2>موعدك القادم</h2>${S.appts[0]?`<b>${S.appts[0].type}</b><br><bdi>${S.appts[0].t.replace('T',' ')}</bdi> — Africa/Tripoli`:'لا يوجد'}</div></div>
+<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" onclick="go('sos')">SOS رغبة قوية</button><button class="btn g" onclick="go('slip')">دخنت سيجارة</button><button class="btn g" onclick="go('booking')">طلب تواصل / موعد</button></div>`};
+A.home=()=>{const t=()=>{const e=$('#clk');if(!e)return clearInterval(window._c);const s=streak()*86400,d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);e.innerHTML=`<bdi>${d}d ${h}h ${m}m</bdi>`};clearInterval(window._c);t();window._c=setInterval(t,30000)};
+function phaseHTML(){const d=daysQuit()+7,P=[[7,'التحضير'],[14,'الإقلاع'],[30,'التثبيت'],[60,'الاستمرار'],[90,'الوقاية']];const i=P.findIndex(p=>d<=p[0]);const cur=P[i<0?4:i];return `<b>${cur[1]}</b> — اليوم ${N(Math.min(90,Math.floor(d)))} من 90<div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,d/90*100)}%"></i></div>`}
+
+V.quiz=()=>`<h1>الاختبار المجاني</h1><p class="lead">دقيقتان، بدون اسم أو بيانات طبية. النتيجة تقدير لمستوى الاعتماد، وليست تشخيصاً.</p>
+<div class="card"><div class="row">
+<div><label>النوع</label><select id="qt"><option value="cig">سجائر</option><option value="shisha">شيشة</option><option value="vape">فيب / سجائر إلكترونية</option></select></div>
+<div><label>العدد يومياً (سجائر)</label><input id="qn" type="number" min="0" value="20"></div>
+<div><label>سعر العلبة (د.ل)</label><input id="qp" type="number" min="0" step="0.5" value="15"></div>
+<div><label>عدد سجائر العلبة</label><input id="qs" type="number" min="1" value="20"></div>
+<div><label>سنوات التدخين</label><input id="qy" type="number" min="0" value="15"></div>
+<div><label>الاستعداد للإقلاع: <b id="qrv" style="font-size:1.4rem;color:var(--pk)">7</b>/10</label><input id="qr" type="range" min="0" max="10" value="7" oninput="qrv.textContent=this.value"></div></div>
+<div id="ftnd"><h2>أسئلة الاعتماد (للسجائر فقط)</h2><div class="note">نسخة عرض تجريبية مبنية على بنود Fagerström المنشورة؛ قبل الإطلاق تُعتمد نسخة عربية مراجَعة ومرخّصة الاستخدام.</div><div class="row">
+<div><label>متى أول سيجارة بعد الاستيقاظ؟</label><select class="f"><option value="3">خلال 5 دقائق</option><option value="2">6–30 دقيقة</option><option value="1">31–60 دقيقة</option><option value="0">بعد 60 دقيقة</option></select></div>
+<div><label>صعب عليك تمتنع في الأماكن الممنوعة؟</label><select class="f"><option value="1">نعم</option><option value="0">لا</option></select></div>
+<div><label>أي سيجارة أصعب تتركها؟</label><select class="f"><option value="1">أول سيجارة الصبح</option><option value="0">غيرها</option></select></div>
+<div><label>تدخن أكثر في أول ساعات الصبح؟</label><select class="f"><option value="1">نعم</option><option value="0">لا</option></select></div>
+<div><label>تدخن حتى وأنت مريض في الفراش؟</label><select class="f"><option value="1">نعم</option><option value="0">لا</option></select></div></div></div>
+<div id="alt" class="note" style="display:none">للشيشة والفيب نستخدم أسئلة مخصصة تُعتمد مع الطبيب؛ هنا نعرض الإنفاق فقط.</div>
+<button class="btn" style="margin-top:14px" onclick="quiz()">اعرض النتيجة</button></div><div id="qres"></div>`;
+A.quiz=()=>{$('#qt').onchange=e=>{const c=e.target.value=='cig';$('#ftnd').style.display=c?'':'none';$('#alt').style.display=c?'none':''}};
+function quiz(){const n=+$('#qn').value,p=Math.round(+$('#qp').value*1000),s=+$('#qs').value||20,y=+$('#qy').value,c=Math.round(p/s);let h='';
+ if($('#qt').value=='cig'){const cpd=n<=10?0:n<=20?1:n<=30?2:3;const sc=[...document.querySelectorAll('.f')].reduce((a,b)=>a+ +b.value,0)+cpd;
+ const lv=sc<=2?'منخفض جداً':sc<=4?'منخفض':sc==5?'متوسط':sc<=7?'مرتفع':'مرتفع جداً';
+ h+=`<div class="card"><div class="k">مستوى الاعتماد التقديري</div><div class="big">${sc}/10</div><p style="text-align:center"><b>${lv}</b></p><p class="lead" style="text-align:center">Pack-years تقريبي: ${N(+(n/20*y).toFixed(1))}</p></div>`}
+ h+=`<div class="grid" style="margin-top:12px">${[[7,'أسبوعياً'],[30,'خلال 30 يوماً'],[365,'سنوياً'],[1825,'خلال 5 سنوات']].map(([d,l])=>`<div class="card kpi"><div class="k">تصرف ${l}</div><div class="v">${lyd(d*n*c)}</div></div>`).join('')}</div>
+ <div class="note">بافتراض ثبات الأسعار. الخدمة الطبية الشخصية تبدأ بتقييم الطبيب، وهي مختلفة عن هذه النصائح العامة.</div>
+ <div class="card pk hl" style="margin:12px 0"><span class="tag">عرض البداية</span><h2 style="margin:6px 0 0">Quit Start — الشهر الأول</h2><div class="pr">${lyd(90000)}</div><p class="lead">تقييم وخطة إقلاع ومتابعة أسبوعية لمدة شهر. بعدها تكمل 3 شهور بـ ${lyd(300000)} لو حبيت — بدون تجديد تلقائي.</p><button class="btn" onclick="S.perDay=${n};S.packPrice=${p};S.packSize=${s};go('packages');buy(1)">ابدأ الشهر الأول بـ 90 د.ل</button></div><button class="btn g" onclick="S.perDay=${n};S.packPrice=${p};S.packSize=${s};go('packages')">شوف كل الباقات</button>`;$('#qres').innerHTML=h}
+
+V.savings=()=>{const g=S.goal,sv=Math.max(0,saved()),toGoal=Math.round(sv*g.pct/100),rate=S.perDay*cigCost()*g.pct/100,left=Math.max(0,g.val-g.saved),days=rate>0?Math.ceil(left/rate):0;
+return `<h1>حاسبة التوفير بالدينار الليبي</h1><p class="lead">تكلفة السيجارة = سعر العلبة ÷ عدد سجائرها.</p>
+<div class="card"><div class="row"><div><label>سجائر يومياً قبل الإقلاع</label><input id="sd" type="number" value="${S.perDay}"></div>
+<div><label>سعر العلبة (د.ل)</label><input id="sp" type="number" step="0.5" value="${S.packPrice/1000}"></div>
+<div><label>سجائر العلبة</label><input id="ss" type="number" value="${S.packSize}"></div><div><label>تاريخ الإقلاع</label><input id="sq" type="date" value="${S.quitDate}"></div></div>
+<button class="btn s" style="margin-top:10px" onclick="S.perDay=+sd.value;S.packPrice=Math.round(+sp.value*1000);S.packSize=+ss.value||20;S.quitDate=sq.value;render()">احسب</button></div>
+<div class="grid" style="margin-top:14px"><div class="card kpi"><div class="k">تكلفة السيجارة</div><div class="v">${lyd(cigCost())}</div></div>
+${[[7,'أسبوع'],[30,'30 يوماً'],[365,'سنة'],[1825,'5 سنوات']].map(([d,l])=>`<div class="card kpi"><div class="k">${l}</div><div class="v">${lyd(proj(d))}</div></div>`).join('')}</div>
+<h2>بنك الدخان الافتراضي</h2><div class="note">ليست محفظة — Pharmedex لا تحتفظ بأي أموال. «التوفير النظري» محسوب، و«الادخار الفعلي» ما تسجله أنت.</div>
+<div class="card"><div class="row"><div><label>الهدف</label><input id="gn" value="${g.name}"></div><div><label>قيمة الهدف (د.ل)</label><input id="gv" type="number" value="${g.val/1000}"></div>
+<div><label>نسبة التوفير للادخار %</label><input id="gp" type="number" value="${g.pct}"></div><div><label>ادخرت فعلياً (د.ل، اختياري)</label><input id="gs" type="number" value="${g.saved/1000}"></div></div>
+<button class="btn s" style="margin-top:10px" onclick="S.goal={name:gn.value,val:Math.round(gv.value*1000),pct:+gp.value,saved:Math.round(gs.value*1000)};render()">حفظ الهدف</button>
+<h2>${g.name}</h2><div class="bar"><i style="width:${Math.min(100,g.saved/g.val*100)}%"></i></div>
+<p>ادخار فعلي: <b>${lyd(g.saved)}</b> (${N(Math.round(g.saved/g.val*100))}%) — الباقي ${lyd(left)} — تقديرياً ${N(days)} يوم بهذا المعدل.<br>توفير نظري مخصص للهدف حتى الآن: ${lyd(toGoal)}</p></div>`};
+
+V.sos=()=>`<h1>SOS — رغبة قوية</h1><div class="note alert">هذا زر للتعامل مع الرغبة، وليس للطوارئ. ألم صدر، ضيق نفس شديد أو إغماء ← اتصل بالإسعاف أو توجه لأقرب طوارئ فوراً.</div>
+<div class="card" id="sosb"><label>كم شدة الرغبة الآن؟ <b id="sv">7</b>/10</label><input type="range" min="0" max="10" value="7" id="sr" oninput="sv.textContent=this.value">
+<label>شن اللي حرّكها؟</label><div class="chips" id="trg">${['توتر','غضب','ملل','قهوة','وجبة','وجود مدخنين','عمل','أرق','جوع'].map(t=>`<button onclick="this.classList.toggle('on')">${t}</button>`).join('')}</div>
+<button class="btn" style="margin-top:14px" onclick="sos2()">ساعدني</button></div>`;
+function sos2(){const lv=+$('#sr').value,tg=[...document.querySelectorAll('#trg .on')].map(b=>b.textContent);window._sos={lv,tg};
+$('#sosb').innerHTML=`<h2 style="margin-top:0">خمس دقائق بس</h2><div class="big" id="cd">5:00</div>
+<ol><li>أجّل السيجارة 5 دقائق — الرغبة تطلع وتنزل كيف الموجة.</li><li>تنفس: شهيق 4 ثواني، كتم 4، زفير 6.</li><li>اشرب كوب ماء بارد.</li><li>غيّر مكانك، وتحرك لو تقدر.</li><li>تذكر سبب إقلاعك: <b>${S.goal.name}</b> و ${lyd(Math.max(0,saved()))} وفرتها.</li></ol>
+${lv>=8?'<div class="note">رغبة شديدة: ارجع لخطة الطبيب المتفق عليها، واستخدم وسيلة المتابعة المتاحة في أوقات الرد.</div>':''}
+<label>كم الرغبة توا؟</label><input type="range" min="0" max="10" value="${lv}" id="sr2"><button class="btn s" style="margin-top:8px" onclick="S.cravings.push({d:new Date().toISOString(),before:${lv},after:+sr2.value,tg:${JSON.stringify(tg)}});render();toast('تم الحفظ — أحسنت 💜')">احفظ</button>`;
+let t=300;clearInterval(window._sc);window._sc=setInterval(()=>{const e=$('#cd');if(!e||--t<0)return clearInterval(window._sc);e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},1000)}
+
+V.slip=()=>`<h1>دخنت سيجارة… شن ندير؟</h1><p class="lead">التعثر مش فشل. نسجّلوه، نفهموا المحفز، ونرجعوا للخطة. إنجازاتك محفوظة.</p>
+<div class="card"><div class="row"><div><label>العدد</label><input id="sn" type="number" min="1" value="1"></div><div><label>المحفز</label><select id="st">${['قهوة','توتر','وجبة','وجود مدخنين','عمل','ملل','غضب','أخرى'].map(t=>`<option>${t}</option>`).join('')}</select></div></div>
+<button class="btn" style="margin-top:12px" onclick="S.smoked.push({d:new Date().toISOString(),n:+sn.value,trig:st.value});go('slip')">سجّل وارجع للخطة</button></div>
+<h2>خطوات العودة</h2><ol><li>ارمِ العلبة ولا تشتري جديدة.</li><li>حدّد خطة بديلة لنفس المحفز المرة الجاية.</li><li>كمّل علاجك المعتمد كما حدده الطبيب — لا تعدّل الجرعة وحدك.</li><li>الفريق يُبلَّغ حسب موافقتك وإعدادات المتابعة.</li></ol>
+<h2>خريطة المحفزات</h2>${trigMap()}`;
+function trigMap(){const c={};S.smoked.forEach(s=>c[s.trig]=(c[s.trig]||0)+s.n);S.cravings.forEach(x=>x.tg.forEach(t=>c[t]=(c[t]||0)+1));const m=Math.max(1,...Object.values(c));
+return '<div class="card">'+(Object.keys(c).length?Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="display:grid;grid-template-columns:110px 1fr 30px;gap:8px;align-items:center;margin:6px 0"><span>${k}</span><div class="bar"><i style="width:${v/m*100}%"></i></div><bdi>${v}</bdi></div>`).join(''):'لا توجد بيانات بعد')+'<p class="lead" style="margin-top:8px">من سجلك أنت فقط — ليست تشخيصاً.</p></div>'}
+
+V.journey=()=>{const d=daysQuit()+7;return `<h1>رحلتي — 90 يوماً</h1><p class="lead">إطار خدمة مرن؛ الطبيب يحدد موعد الإقلاع والعلاج والمتابعة حسب حالتك.</p>
+<table><tr><th>الأيام</th><th>المرحلة</th><th>المتابعة</th></tr>${[[1,7,'التحضير','التقييم، موعد الإقلاع، خطة المحفزات والعلاج'],[8,14,'الإقلاع','تواصل مبكر: الرغبة والانسحاب والنوم والآثار الجانبية'],[15,30,'التثبيت','الالتزام والعادات والتغذية والوزن'],[31,60,'الاستمرار','مراجعة الاستجابة والتعثر والالتزام'],[61,90,'الوقاية','تقرير ختامي وخطة طويلة المدى']].map(r=>`<tr style="${d>=r[0]&&d<=r[1]?'background:var(--card2)':''}"><td><bdi>${r[0]}–${r[1]}</bdi></td><td><b>${r[2]}</b></td><td>${r[3]}</td></tr>`).join('')}</table>
+<div class="note">متابعة اختيارية بعد 6 و12 شهراً. المخطط ليس بروتوكول جرعات.</div>`};
+
+V.recovery=()=>{const h=daysQuit()*24;const R=[[1/3,'20 دقيقة','يبدأ النبض والضغط بالهدوء'],[12,'12 ساعة','ينخفض أول أكسيد الكربون في الدم'],[72,'3 أيام','تبدأ أعراض الانسحاب بالذروة ثم تخف'],[168,'أسبوع','التذوق والشم يتحسنان عند كثيرين'],[720,'شهر','تتحسن الدورة الدموية تدريجياً'],[2160,'3 أشهر','وظيفة الرئة والسعال يتحسنان عند كثيرين'],[8760,'سنة','ينخفض خطر أمراض القلب بشكل ملحوظ'],[43800,'5 سنوات','ينخفض خطر الجلطة الدماغية'],[87600,'10 سنوات','ينخفض خطر سرطان الرئة بشكل كبير']];
+return `<h1>متتبع التعافي</h1><div class="note">مراحل تثقيفية تقريبية تختلف حسب نوع التعرض والحالة الصحية — ليست قياسات لرئتيك أو قلبك. تحتاج مراجعة طبية قبل الإطلاق.</div><div class="tl card">${R.map(r=>`<div class="${h>=r[0]?'done':''}"><b>${r[1]}</b> — ${r[2]}</div>`).join('')}</div>`};
+
+V.challenges=()=>{const d=Math.floor(daysQuit());return `<h1>التحديات والميداليات</h1><p class="lead">الميداليات محسوبة من تاريخ الإقلاع ولا تُسحب عند التعثر. شهادات إكمال، لا شهادات شفاء.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(90px,1fr))">${[1,3,7,14,21,30,60,90,180,365].map(n=>`<div class="medal ${d>=n?'got':''}"><b>${n}</b><span>يوم</span></div>`).join('')}</div>`};
+
+const PK=[['Free','—',0,['التقييم العام','حاسبة التوفير والعداد','SOS الأساسي'],1],['Quit Start','الشهر الأول',90000,['عرض البداية بعد الاختبار المجاني','تقييم وخطة إقلاع','متابعة أسبوعية لمدة شهر'],1],['Quit 3 شهور','3 أشهر — بعد الشهر الأول',300000,['تكملة البرنامج بعد Quit Start','متابعة وتغذية','وقاية من الانتكاس'],1],['Consultation','جلسة',75000,['استشارة فردية','خطة أولية'],1],['Quit 90','90 يوماً',499000,['علاج بإشراف طبي','تغذية علاجية','متابعة ووقاية من الانتكاس'],1],
+['Digital','30 يوماً',49000,['أدوات ومحتوى وتقارير عامة','بدون استشارة شخصية'],0],['Quit 30','30 يوماً',199000,['تقييم ومتابعة أسبوعية','مراجعة صيدلانية'],0],['VIP','90 يوماً',799000,['جلسات إضافية محددة','متابعة مكثفة وتقارير'],0]];
+V.packages=()=>`<h1>الباقات</h1><p class="lead">أسعار افتتاحية مقترحة قابلة للتعديل. الأدوية والتحاليل منفصلة. الرعاية العاجلة ليست ميزة مدفوعة.</p>
+<div class="grid">${PK.map((p,i)=>`<div class="card pk ${p[0]=='Quit Start'?'hl':''}" style="${p[4]?'':'opacity:.65'}"><span class="tag">${p[4]?'MVP':'لاحقاً'}</span><h2 style="margin:6px 0 0">${p[0]}</h2><small>${p[1]}</small><div class="pr">${p[2]?lyd(p[2]):'مجاني'}</div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul>
+${p[4]&&p[2]?`<button class="btn" onclick="buy(${i})">اختيار</button>`:p[2]?'<span class="tag">بعد دراسة الطلب</span>':`<button class="btn g" onclick="go('quiz')">ابدأ</button>`}</div>`).join('')}</div><div id="buy"></div>`;
+function buy(i){const p=PK[i];$('#buy').innerHTML=`<div class="card" style="margin-top:16px"><h2 style="margin-top:0">طلب ${p[0]} — ${lyd(p[2])}</h2>
+<div class="note">قبل الدفع: ${p[0]=='Consultation'?'جلسة واحدة ~30 دقيقة':'عدد الجلسات وحدود الرد تُحدد في العقد'} • الرد خلال ساعات العمل فقط (ليست خدمة طوارئ 24/7) • استرداد كامل قبل التقييم الطبي الأول • لا تجديد تلقائي.</div>
+<label><input type="checkbox" id="c1" style="width:auto"> أوافق على شروط الاستخدام</label><label><input type="checkbox" id="c2" style="width:auto"> أوافق على سياسة الخصوصية</label><label><input type="checkbox" id="c3" style="width:auto"> أوافق على موافقة الرعاية الصحية (عمري 18+)</label>
+<label>طريقة الدفع</label><select id="pm"><option>ONEPAY — تحويل على حساب Pharmedex</option><option>نقداً في العيادة</option></select><div class="note okn">ادفع عبر <b>ONEPAY</b> على الرقم <b><bdi>0912591010</bdi></b>، وبعد التحويل تواصل معنا على <a href="https://wa.me/218912591010" style="color:var(--pk);font-weight:700">واتساب <bdi>0912591010</bdi></a> وابعت صورة التحويل. يتفعّل اشتراكك بعد التأكد من وصول المبلغ.</div>
+
+<button class="btn" style="margin-top:12px" onclick="pay(${i})">تأكيد الطلب</button><p id="pe" style="color:var(--bad)"></p></div>`}
+function pay(i){if(!(c1.checked&&c2.checked&&c3.checked))return pe.textContent='يلزم قبول الموافقات الثلاث منفصلة.';
+if(S.payments.some(p=>p.user=='أنت (تجريبي)'&&p.pkg==PK[i][0]&&p.status=='Pending'))return pe.textContent='عندك طلب لنفس الباقة بانتظار المراجعة.';
+const id='INV-'+(1001+S.payments.length);S.payments.push({id,user:'أنت (تجريبي)',pkg:PK[i][0],amt:PK[i][2],status:'Pending',ref:pm.value.split(' ')[0]});save();
+$('#buy').innerHTML=`<div class="card note okn" style="margin-top:16px">أُنشئت الفاتورة <b><bdi>${id}</bdi></b> بحالة <span class="st Pending">Pending</span>. يُفعَّل الاشتراك فقط بعد تحقق الموظف من وصول المبلغ (جرّب من دور «الإدارة» ← الدفع).<br>حوّل عبر ONEPAY على الرقم <b><bdi>0912591010</bdi></b>، وبعد التحويل تواصل معنا على <a href="https://wa.me/218912591010" style="color:var(--pk);font-weight:700">واتساب <bdi>0912591010</bdi></a>.</div>`}
+
+const SL=['09:00','10:00','11:00','12:00','14:00','15:00'];
+V.booking=()=>`<h1>المواعيد</h1><p class="lead">توقيت Africa/Tripoli. حضوري في عيادة مرخصة؛ عن بُعد بعد التحقق من الترخيص.</p>
+<div class="card"><div class="row"><div><label>النوع</label><select id="bt">${['طبي','صيدلاني','تغذوي','متابعة الإقلاع','دعم سلوكي','وقاية من الانتكاس'].map(t=>`<option>${t}</option>`).join('')}</select></div>
+<div><label>اليوم</label><input id="bd" type="date" value="2026-12-08" onchange="slots()"></div></div><label>الأوقات المتاحة</label><div class="chips" id="bs"></div><p id="bm"></p></div>
+<h2>المحجوز</h2><table><tr><th>الوقت</th><th>النوع</th><th>المريض</th><th></th></tr>${S.appts.map((a,i)=>`<tr><td><bdi>${a.t.replace('T',' ')}</bdi></td><td>${a.type}</td><td>${a.user}</td><td><button class="btn g s" onclick="S.appts.splice(${i},1);render()">إلغاء</button></td></tr>`).join('')}</table>`;
+A.booking=()=>slots();
+function slots(){const d=$('#bd').value;$('#bs').innerHTML=SL.map(s=>{const t=d+'T'+s,tk=S.appts.some(a=>a.t==t);return `<button ${tk?'disabled style="opacity:.35;text-decoration:line-through"':''} onclick="book('${t}')">${s}</button>`}).join('')}
+function book(t){if(S.appts.some(a=>a.t==t))return bm.textContent='الموعد محجوز — اختر وقتاً آخر.';S.appts.push({t,type:bt.value,who:'الفريق',user:S.role=='patient'?'أنت (تجريبي)':'مريض تجريبي'});S.appts.sort((a,b)=>a.t<b.t?-1:1);render()}
+
+// ===== Doctor =====
+const PTS=[['مريض تجريبي 1',34,'Quit 90',3,'مستقر','لا'],['مريض تجريبي 2',51,'Consultation',8,'رغبة شديدة متكررة','نعم'],['مريض تجريبي 3',27,'Quit 90',5,'غثيان مُبلَّغ عنه','لا'],['مريض تجريبي 4',45,'Quit 30',2,'جديد — بانتظار التقييم','لا']];
+V.patients=()=>`<h1>المرضى</h1><p class="lead">يظهر للطبيب المرضى المكلف بهم فقط. بيانات وهمية.</p>
+<div class="grid"><div class="card kpi"><div class="k">نشطون</div><div class="v">3</div></div><div class="card kpi"><div class="k">جدد</div><div class="v">1</div></div><div class="card kpi"><div class="k">مواعيد اليوم</div><div class="v">${N(S.appts.length)}</div></div><div class="card kpi"><div class="k">تنبيهات</div><div class="v">2</div></div></div>
+<table style="margin-top:14px"><tr><th>المريض</th><th>العمر</th><th>الباقة</th><th>آخر رغبة /10</th><th>الحالة</th><th>تعثر هذا الأسبوع</th></tr>${PTS.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td>${p[5]}</td></tr>`).join('')}</table>
+<h2>ملف: مريض تجريبي 1</h2><div class="card"><div class="row"><div><label>ملاحظة سريرية</label><textarea id="dn" rows="3" placeholder="تُسجَّل في سجل التدقيق مع الوقت والمستخدم"></textarea></div><div><label>علاج معتمد (يُدخله الطبيب)</label><input placeholder="الاسم العلمي / التجاري / التركيز / الجرعة / المدة"></div></div>
+<button class="btn s" style="margin-top:10px" onclick="audit.innerHTML+='<li><bdi>'+new Date().toLocaleString('en-GB')+'</bdi> — د. (وهمي): أضاف ملاحظة</li>'">حفظ</button><button class="btn g s" onclick="print()">تصدير PDF</button>
+<h2>سجل التدقيق</h2><ul id="audit"><li>2026-12-01 — د. (وهمي): أنشأ خطة الإقلاع</li></ul></div>`;
+V.fu=()=>`<h1>المتابعة والتنبيهات</h1><div class="note">أولوية المراجعة حسب قواعد سريرية يعتمدها الطبيب — لا تشخيص آلي ولا تعديل جرعة تلقائي.</div>
+<div class="card note alert"><b>مريض تجريبي 2</b> — رغبة ≥8 ثلاث مرات هذا الأسبوع + تعثر. القاعدة: «رغبة ≥8 مرتين خلال 7 أيام ← اقتراح تواصل».</div>
+<div class="card note"><b>مريض تجريبي 3</b> — عرض جانبي مُبلَّغ عنه (غثيان). يحتاج مراجعة الطبيب.</div>
+<h2>سجل الرغبات من هذا الجهاز (تجريبي)</h2><table><tr><th>الوقت</th><th>قبل</th><th>بعد</th><th>المحفزات</th></tr>${S.cravings.map(c=>`<tr><td><bdi>${c.d.slice(0,16).replace('T',' ')}</bdi></td><td>${c.before}</td><td>${c.after}</td><td>${c.tg.join('، ')}</td></tr>`).join('')||'<tr><td colspan=4>لا شيء بعد — جرّب SOS من دور المريض</td></tr>'}</table>`;
+
+// ===== Admin =====
+V.dash=()=>{const paid=S.payments.filter(p=>p.status=='Paid');return `<h1>لوحة الإدارة</h1><p class="lead">الإدارة المالية لا ترى السجل السريري. أرقام وهمية.</p>
+<div class="grid"><div class="card kpi"><div class="k">المستخدمون</div><div class="v">128</div></div><div class="card kpi"><div class="k">اشتراكات نشطة</div><div class="v">${N(paid.length+9)}</div></div>
+<div class="card kpi"><div class="k">المقبوضات (مدفوع)</div><div class="v">${lyd(paid.reduce((a,b)=>a+b.amt,0))}</div></div><div class="card kpi"><div class="k">بانتظار المراجعة</div><div class="v">${N(S.payments.filter(p=>p.status!='Paid'&&p.status!='Rejected').length)}</div></div></div>
+<h2>قمع التحويل (تجريبي)</h2><div class="card">${[['زيارة الصفحة',1000],['اختبار مجاني',320],['طلب حجز / باقة',60],['دفع موثق',18],['أكمل 90 يوماً',9]].map(([k,v])=>`<div style="display:grid;grid-template-columns:140px 1fr 50px;gap:8px;align-items:center;margin:6px 0"><span>${k}</span><div class="bar"><i style="width:${v/10}%"></i></div><bdi>${v}</bdi></div>`).join('')}</div>`};
+V.pay=()=>`<h1>الدفع والفواتير</h1><div class="note">يدوي: الموظف يتحقق من وصول المبلغ فعلياً قبل «Paid». لا بوابة دفع حقيقية. المبالغ مخزنة بالدرهم (عدد صحيح).</div>
+<table><tr><th>الفاتورة</th><th>المستخدم</th><th>الباقة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th><th>إجراء</th></tr>${S.payments.map((p,i)=>`<tr><td><bdi>${p.id}</bdi></td><td>${p.user}</td><td>${p.pkg}</td><td>${lyd(p.amt)}</td><td><bdi>${p.ref}</bdi></td><td><span class="st ${p.status}">${p.status}</span></td><td>${
+ p.status=='Pending'?`<button class="btn s" onclick="ps(${i},'UnderReview')">مراجعة</button>`:p.status=='UnderReview'?`<button class="btn s" onclick="ps(${i},'Paid')">تأكيد الوصول</button> <button class="btn g s" onclick="ps(${i},'Rejected')">رفض</button>`:p.status=='Paid'?`<button class="btn g s" onclick="ps(${i},'Refunded')">استرداد</button>`:'—'}</td></tr>`).join('')}</table>`;
+function ps(i,s){const p=S.payments[i];if(s=='Paid'&&S.payments.some((q,j)=>j!=i&&q.status=='Paid'&&q.user==p.user&&q.pkg==p.pkg))return toast('اشتراك مفعّل مسبقاً لنفس المستخدم والباقة — مُنع التفعيل المزدوج.');p.status=s;render()}
+V.fin=()=>`<h1>المالية ونقطة التعادل</h1><p class="lead">فرضيات تدريبية — الفائض النقدي ليس صافي ربح.</p>
+<div class="card"><div class="row"><div><label>متوسط سعر الخدمة (د.ل)</label><input id="fp" type="number" value="199"></div><div><label>متوسط التكلفة المتغيرة (د.ل)</label><input id="fv" type="number" value="79"></div><div><label>التكاليف الثابتة الشهرية (د.ل)</label><input id="ff" type="number" value="1200"></div></div>
+<button class="btn s" style="margin-top:10px" onclick="be()">احسب</button><div id="ber" style="margin-top:10px"></div></div>
+<h2>السيناريو الشهري الافتراضي</h2><table><tr><th>الخدمة</th><th>العملاء</th><th>المقبوضات</th></tr>${[['استشارة',75,20],['Digital',49,20],['Quit 30',199,20],['Quit 90',499,10],['VIP',799,5]].map(r=>`<tr><td>${r[0]} (${r[1]})</td><td>${r[2]}</td><td>${lyd(r[1]*r[2]*1000)}</td></tr>`).join('')}<tr><th>الإجمالي</th><th>75</th><th>${lyd(15445000)}</th></tr><tr><td colspan=2>− مصاريف نقدية مفترضة</td><td>${lyd(4000000)}</td></tr><tr><th colspan=2>الفائض النقدي التقديري</th><th>${lyd(11445000)}</th></tr></table>
+<div class="note">إيراد باقات 90 يوماً يُوزَّع محاسبياً على أشهر تقديم الخدمة (المقبوض ≠ الإيراد المستحق). راجع ساعات الطبيب المتاحة قبل قبول العملاء.</div>`;
+A.fin=()=>be();
+function be(){const m=fp.value-fv.value;ber.innerHTML=m>0?`هامش المساهمة <b>${N(m)} د.ل</b> — نقطة التعادل <b>${N(Math.ceil(ff.value/m))} عميل</b> شهرياً.`:'الهامش سالب — السعر لا يغطي التكلفة المتغيرة.'}
+V.docs=()=>`<h1>وثائق المشروع</h1>
+<h2>PRD مختصر</h2><div class="card"><b>المشكلة:</b> مدخنون في ليبيا يريدون الإقلاع ولا يجدون برنامجاً طبياً متكاملاً بالمتابعة والتغذية. <b>الحل:</b> برنامج 90 يوماً بإشراف طبي + أدوات رقمية. <b>المستخدم الأول:</b> مدخن بالغ في طرابلس، 25–55 سنة. <b>مقياس النجاح:</b> أول 10 عملاء مدفوعين، نسبة إكمال 90 يوماً، الامتناع المبلّغ عنه آخر 7 أيام (مع المقام والمنقطعين).<br><b>P0 (هذا العرض):</b> الاختبار، العداد، التوفير، SOS، الباقات، الحجز والدفع اليدوي التجريبيان، لوحات الطبيب والإدارة. <b>P1:</b> مصادقة آمنة، سجل سريري، دفع فعلي. <b>P2:</b> AI Coach، الشركات، الأكاديمية، التطبيقات.</div>
+<h2>Business Model Canvas</h2><div class="grid">${[['الشركاء','عيادة مرخصة، صيدليات (إحالة بلا عمولة على الوصف)، شركات'],['الأنشطة','تقييم ومتابعة، محتوى، تسويق'],['الموارد','طبيب، صيدلي، أخصائي تغذية، المنصة'],['القيمة','إقلاع بإشراف طبي + تغذية لمنع زيادة الوزن + دعم يومي'],['العلاقة','متابعة شخصية، SOS، مجتمع مشرف'],['القنوات','Facebook/Instagram/TikTok، صيدليات، WhatsApp'],['الشرائح','مدخنون بالغون، شركات، أسر (هدية)'],['التكاليف','وقت الطبيب، إيجار، تسويق، استضافة'],['الإيرادات','باقات LYD، استشارات، عقود شركات، كورسات']].map(([a,b])=>`<div class="card"><b>${a}</b><br><span class="lead">${b}</span></div>`).join('')}</div>
+<h2>رحلة المستخدم</h2><div class="card">صفحة تعريفية ← اختبار مجاني ← حجز/باقة ← موافقات منفصلة ← دفع موثق ← تقييم طبي ← خطة ومتابعة ← تقرير جودة</div>
+<h2>البنية المقترحة للإنتاج</h2><div class="card">PWA: Next.js + TypeScript + Tailwind ← API بخادم محمي (تحقق المدخلات) ← PostgreSQL/Supabase مع RLS وسجل تدقيق • MFA للمختصين • أسرار API على الخادم فقط • لا بيانات صحية في أدوات التسويق.</div>
+<h2>جداول قاعدة البيانات</h2><div class="card"><bdi>Users, Roles, ConsentRecords, PatientProfiles, MedicalHistories, SmokingAssessments, QuitPlans, DailyCheckIns, Cravings, SmokingEvents, Medications, Prescriptions, MedicationAdherence, SideEffects, NutritionPlans, WeightRecords, Appointments, ClinicalNotes, Packages, Subscriptions, Payments(amount_dirham INT), Invoices, Refunds, Expenses, Achievements, Notifications, Referrals, ClinicalOutcomes, AuditLogs</bdi> — كلها UUID مع created_at/updated_at.</div>
+<h2>ما هو حقيقي وما هو تجريبي</h2><table><tr><th>يعمل فعلياً هنا</th><th>تجريبي/وهمي</th><th>غير متاح</th></tr><tr><td>الحسابات، العداد، SOS، التعثر، الميداليات، منع تضارب المواعيد، منع الإيصال المكرر والتفعيل المزدوج، نقطة التعادل</td><td>الدفع، المرضى، لوحة الطبيب، الأرقام المالية</td><td>تسجيل دخول حقيقي، OTP، LYPay، AI، إشعارات، سجل طبي آمن</td></tr></table>
+<div class="note alert">بوابة إلزامية قبل استقبال مرضى: الترخيص المهني والتجاري، الطب عن بعد، حماية البيانات، اعتماد بروتوكول سريري مكتوب يراجعه الطبيب (مرجع WHO 2024).</div>
+<button class="btn g" onclick="localStorage.removeItem('${K}');location.reload()">إعادة ضبط العرض</button>`;
+
+// ===== Extension: nutrition, coach, editable prices, scenarios, plans =====
+S.weights=S.weights||[];S.water=S.water||{d:'',n:0};S.prices=S.prices||{};
+PK.forEach(p=>{if(S.prices[p[0]]!=null)p[2]=S.prices[p[0]]});
+NAV.patient.splice(5,0,['nutrition','التغذية'],['coach','المساعد Coach']);
+NAV.admin.splice(3,0,['prices','تعديل الأسعار'],['scen','حاسبة الإيرادات']);
+NAV.admin.push(['plans','التسويق والاختبار والتشغيل']);
+Object.assign(T.en,{nutrition:'Nutrition',coach:'Coach',prices:'Edit prices',scen:'Revenue calculator',plans:'Marketing · Tests · Deploy'});
+
+V.nutrition=()=>{const td=new Date().toLocaleDateString('en-CA');if(S.water.d!=td)S.water={d:td,n:0};const w=S.weights;
+return `<h1>Pharmedex Nutrition</h1><p class="lead">أدوات عامة للحد من زيادة الوزن بعد الإقلاع. الخطة الشخصية يراجعها أخصائي التغذية — لا حميات قاسية ولا ضمان بثبات الوزن.</p>
+<div class="card"><div class="row"><div><label>الجنس</label><select id="ng"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
+<div><label>العمر</label><input id="na" type="number" value="35"></div><div><label>الطول (سم)</label><input id="nh" type="number" value="172"></div><div><label>الوزن (كجم)</label><input id="nw" type="number" value="78"></div>
+<div><label>النشاط</label><select id="nf"><option value="1.2">خامل</option><option value="1.375" selected>خفيف</option><option value="1.55">متوسط</option><option value="1.725">عالي</option></select></div></div>
+<button class="btn s" style="margin-top:10px" onclick="nut()">احسب</button><div id="nr" class="grid" style="margin-top:12px"></div></div>
+<div class="grid" style="margin-top:14px"><div class="card"><h2 style="margin-top:0">الماء اليوم</h2><div class="big">${S.water.n}<small style="font-size:1rem"> / 8 أكواب</small></div><div class="bar"><i style="width:${Math.min(100,S.water.n/8*100)}%"></i></div>
+<button class="btn s" style="margin-top:10px" onclick="S.water.n++;render()">+ كوب</button> <button class="btn g s" onclick="S.water.n=Math.max(0,S.water.n-1);render()">−</button></div>
+<div class="card"><h2 style="margin-top:0">سجل الوزن</h2><div style="display:flex;gap:8px"><input id="wl" type="number" step="0.1" placeholder="كجم"><button class="btn s" onclick="if(+wl.value>0){S.weights.push({d:'${td}',w:+wl.value});render()}">سجّل</button></div>
+${w.length?`<table style="margin-top:8px">${w.slice(-5).map(x=>`<tr><td><bdi>${x.d}</bdi></td><td><bdi>${x.w} kg</bdi></td></tr>`).join('')}</table><p class="lead">التغير منذ أول تسجيل: <bdi>${(w[w.length-1].w-w[0].w).toFixed(1)} kg</bdi></p>`:'<p class="lead">سجّل وزنك مرة في الأسبوع.</p>'}</div></div>
+<h2>يوم نموذجي بأكل ليبي متوفر</h2><table><tr><th>الوجبة</th><th>اقتراح</th></tr>
+<tr><td>الفطور</td><td>بيض مسلوق + خبز + خيار وطماطم، أو شوفان بالحليب والتمر</td></tr><tr><td>وجبة خفيفة</td><td>فاكهة أو زبادي — بدل سيجارة القهوة</td></tr>
+<tr><td>الغداء</td><td>أرز أو مكرونة بكمية معتدلة + دجاج أو سمك + سلطة بزيت الزيتون</td></tr><tr><td>العصر</td><td>حمص أو حفنة مكسرات غير مملحة + ماء</td></tr>
+<tr><td>العشاء</td><td>شوربة عدس أو تونة/سردين مع سلطة وخبز</td></tr></table>
+<div class="note">مثال تثقيفي عام، مش خطة علاجية. مرضى السكري والكلى وغيرهم يحتاجون خطة من الأخصائي.</div>`};
+function nut(){const m=+nw.value,h=+nh.value,a=+na.value;if(!(m>0&&h>0&&a>0))return;const bmi=m/((h/100)**2),bmr=10*m+6.25*h-5*a+(ng.value=='m'?5:-161),t=bmr*+nf.value;
+const c=bmi<18.5?'أقل من الطبيعي':bmi<25?'طبيعي':bmi<30?'زيادة وزن':'سمنة';
+nr.innerHTML=[['BMI',bmi.toFixed(1),c],['BMR',Math.round(bmr),'سعرة/يوم وقت الراحة'],['TDEE',Math.round(t),'سعرة/يوم تقريباً']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v">${x[1]}</div><span class="tag">${x[2]}</span></div>`).join('')}
+
+// ---- Rule-based coach (لا ذكاء اصطناعي خارجي، لا بيانات ترسل لأي مكان) ----
+const CR=[[/جرع|دوا|دواء|حب|لصق|علك|شامبكس|varen|bupro|nrt/i,'هذا سؤال دوائي — ما نقدرش نحدد أو نعدّل جرعة. اسأل طبيبك في Pharmedex، وكمّل علاجك كما وصفه لين ترد عليك العيادة.'],
+[/صدر|نفس|اغماء|إغماء|خفقان|انتحار|نأذي/i,'هذي أعراض ما تتأجلش. اطلب رعاية طبية عاجلة توا: اتصل بالإسعاف أو امشي لأقرب طوارئ.'],
+[/ندخن|سيجار|رغبة|مش قادر|نبي دخان/i,'كم شدة الرغبة من عشرة؟ خلينا نأجلوا السيجارة خمس دقائق بس: غيّر مكانك، اشرب ماء بارد، وخوذ نفس عميق. وبعدها قيّم الرغبة مرة ثانية. تبي نفتحلك SOS؟'],
+[/دخنت|رجعت|تعثر|فشل/i,'سيجارة وحدة مش نهاية الرحلة. سجّلها في «دخنت سيجارة»، شوف شن المحفز، وارجع لخطتك من توا. إنجازاتك ما زالت محفوظة.'],
+[/وزن|سمن|جوع|شهي|ناكل/i,'الجوع بعد الإقلاع شي متوقع. جرّب ماء أو فاكهة أو زبادي قبل ما تاكل، ووجبات منتظمة، ومشي 20 دقيقة. صفحة «التغذية» فيها أدوات تساعدك.'],
+[/نوم|ارق|أرق|عصب|توتر|قلق|صداع/i,'العصبية وقلة النوم من أعراض الانسحاب الشائعة وتخف عادة خلال أسابيع. قلّل القهوة بعد العصر، وتحرك في النهار. لو الأعراض قوية أو مطوّلة، بلّغ طبيبك.'],
+[/فلوس|توفير|دينار|كم وفرت/i,()=>'وفرت تقديرياً '+lyd(Math.max(0,saved()))+' لين توا. كمّل!'],
+[/شكرا|باهي|تمام/i,'يعطيك الصحة 💜 كل يوم بلا دخان مكسب.']];
+let CH=[['c','أهلاً! أنا مساعد Pharmedex. نشجعك ونذكرك بخطتك — مش طبيب. شن في بالك؟']];
+V.coach=()=>`<h1>Pharmedex Coach</h1><div class="note">مساعد تثقيفي بقواعد بسيطة ورسائل تحتاج اعتماد الطبيب. لا يشخّص ولا يصف ولا يعدّل أدوية. لا شيء يُرسل خارج جهازك.</div>
+<div class="card" id="chat" style="max-height:340px;overflow:auto">${CH.map(m=>`<p style="margin:6px 0;${m[0]=='u'?'text-align:end':''}"><span style="display:inline-block;padding:8px 14px;border-radius:14px;max-width:85%;background:${m[0]=='u'?'var(--v);color:#fff':'var(--card2)'}">${m[1]}</span></p>`).join('')}</div>
+<div class="chips" style="margin:10px 0">${['نبي ندخن توا ومش قادر','دخنت سيجارة','خايف يزيد وزني','مش قادر نرقد','كم الجرعة؟'].map(q=>`<button onclick="say(this.textContent)">${q}</button>`).join('')}</div>
+<div style="display:flex;gap:8px"><input id="ci" placeholder="اكتب هنا…" onkeydown="if(event.key=='Enter')say(this.value)"><button class="btn" onclick="say(ci.value)">إرسال</button></div>`;
+A.coach=()=>{const c=$('#chat');c.scrollTop=c.scrollHeight};
+function say(t){t=(t||'').trim();if(!t)return;const e=document.createElement('i');e.textContent=t;CH.push(['u',e.innerHTML]);const r=CR.find(x=>x[0].test(t));const a=r?(typeof r[1]=='function'?r[1]():r[1]):'ما فهمتش سؤالك كويس. نقدر نساعدك في الرغبة، التعثر، الوزن، النوم والتوفير. الأسئلة الطبية الشخصية تمشي للطبيب.';CH.push(['c',a]);render()}
+
+// ---- Admin: editable prices ----
+V.prices=()=>`<h1>تعديل الأسعار</h1><p class="lead">تتغير فوراً في صفحة الباقات والاختبار. في الإنتاج يُسجَّل كل تعديل في سجل التدقيق.</p>
+<table><tr><th>الباقة</th><th>المدة</th><th>السعر (د.ل)</th></tr>${PK.map((p,i)=>p[2]?`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td><input type="number" min="0" step="1" value="${p[2]/1000}" style="max-width:140px" onchange="PK[${i}][2]=Math.round(this.value*1000);S.prices['${p[0]}']=PK[${i}][2];save();toast('تم الحفظ')"></td></tr>`:'').join('')}</table>`;
+
+// ---- Admin: revenue scenarios ----
+S.sc=S.sc||{n:[20,20,20,10,5],exp:4000,hrs:80};
+const SCP=[['Consultation',0.5],['Quit Start',2],['Quit 3 شهور',5],['Quit 90',6],['VIP',9]];
+V.scen=()=>{const pr=n=>(PK.find(p=>p[0]==n)||[0,0,0])[2];const row=k=>{let cash=0,h=0;SCP.forEach((s,i)=>{const c=Math.round(S.sc.n[i]*k);cash+=c*pr(s[0]);h+=c*s[1]});return{cash,h}};
+return `<h1>حاسبة الإيرادات — ثلاثة سيناريوهات</h1><p class="lead">فرضيات قابلة للتعديل، ليست توقعاً للسوق. المقبوض ليس ربحاً.</p>
+<div class="card"><table><tr><th>الخدمة</th><th>السعر</th><th>عملاء/شهر (واقعي)</th><th>ساعات طبيب لكل عميل</th></tr>${SCP.map((s,i)=>`<tr><td>${s[0]}</td><td>${lyd(pr(s[0]))}</td><td><input type="number" min="0" value="${S.sc.n[i]}" style="max-width:110px" onchange="S.sc.n[${i}]=+this.value;render()"></td><td><bdi>${s[1]}</bdi></td></tr>`).join('')}</table>
+<div class="row"><div><label>مصاريف نقدية شهرية (د.ل)</label><input type="number" value="${S.sc.exp}" onchange="S.sc.exp=+this.value;render()"></div><div><label>ساعات الطبيب المتاحة شهرياً</label><input type="number" value="${S.sc.hrs}" onchange="S.sc.hrs=+this.value;render()"></div></div></div>
+<table style="margin-top:14px"><tr><th>السيناريو</th><th>المقبوضات</th><th>بعد المصاريف</th><th>ساعات الطبيب المطلوبة</th><th>الطاقة</th></tr>${[['متحفظ',0.5],['واقعي',1],['متفائل',1.5]].map(([n,k])=>{const r=row(k);const ok=r.h<=S.sc.hrs;return `<tr><td><b>${n}</b></td><td>${lyd(r.cash)}</td><td>${lyd(r.cash-S.sc.exp*1000)}</td><td><bdi>${Math.round(r.h)}</bdi></td><td><span class="st ${ok?'Paid':'Rejected'}">${ok?'كافية':'تتجاوز المتاح'}</span></td></tr>`}).join('')}</table>
+<div class="note">ساعات الطبيب لكل باقة تقدير مبدئي — عدّلها بعد أول عشرة عملاء. إيراد الباقات الطويلة يُوزَّع على أشهر تقديم الخدمة.</div>`};
+
+V.plans=()=>`<h1>التسويق والاختبار والتشغيل</h1>
+<h2>خطة التسويق</h2><div class="card"><b>المسار:</b> Facebook / Instagram / TikTok ← الاختبار المجاني ← عرض Quit Start ← واتساب ← دفع ← متابعة.<ul>
+<li>5 فيديوهات قصيرة باللهجة الليبية: «تبي تسيب الدخان ومش قادر؟» «احسب كم خسرت من فلوسك» «علاش كل مرة ترجعله؟» «خايف يزيد وزنك؟» «جرّب الاختبار مجاناً».</li>
+<li>رمز إحالة و QR لكل صيدلية شريكة — بدون عمولة على وصف دواء.</li><li>قياس: استفسارات ← اختبارات ← طلبات ← مدفوعين. لا بيانات صحية لمنصات الإعلانات.</li><li>ممنوع: «إقلاع مضمون» أو «شفاء».</li></ul></div>
+<h2>خطة الاختبار</h2><table><tr><th>الفحص</th><th>الحالة في هذه النسخة</th></tr>
+<tr><td>حسابات التوفير (مثال 15 د.ل ← 5,475 سنوياً)</td><td>يعمل</td></tr><tr><td>منع تضارب المواعيد</td><td>يعمل</td></tr><tr><td>تفعيل الاشتراك فقط بعد تأكيد الإدارة + منع التفعيل المزدوج</td><td>يعمل</td></tr>
+<tr><td>العربية RTL / الإنجليزية LTR، فاتح/داكن، هاتف</td><td>يعمل (ترجمة القوائم فقط)</td></tr><tr><td>تسجيل دخول، استعادة حساب، صلاحيات حقيقية</td><td>غير متاح — يحتاج خادم</td></tr><tr><td>تصدير Excel</td><td>غير متاح</td></tr></table>
+<h2>التشغيل والنشر</h2><div class="card">هذه النسخة ملف HTML واحد: يفتح مباشرة من الجهاز أو من الرابط. للإنتاج: Next.js + Supabase (RLS)، نطاق خاص، HTTPS، نسخ احتياطي، MFA للفريق.</div>
+<h2>تكاليف تقنية متوقعة (تقدير أولي يحتاج تأكيد الأسعار)</h2><table><tr><th>البند</th><th>التقدير</th></tr><tr><td>النسخة التجريبية الحالية</td><td>0</td></tr><tr><td>نطاق</td><td>~10–20 دولار/سنة</td></tr><tr><td>استضافة + قاعدة بيانات (خطة مبتدئة)</td><td>0–25 دولار/شهر</td></tr><tr><td>رسائل OTP / واتساب</td><td>حسب المزود والاستهلاك</td></tr><tr><td>مراجعة أمنية قبل استقبال مرضى</td><td>تُسعَّر محلياً</td></tr></table>
+<h2>أفكار منخفضة التكلفة</h2><ul><li>«شهادة أسبوع بلا دخان» كصورة يشاركها المريض — تسويق مجاني.</li><li>اشتراك هدية: «اهدي أبوك شهر Quit Start».</li><li>تنبيه قبل وقت القهوة المعتاد من خريطة المحفزات (بموافقة المستخدم).</li><li>جلسة تثقيف جماعية شهرية بسعر رمزي تغذي الباقات.</li><li>قياس CO الزفيري في العيادة كحافز مرئي عند توفر الجهاز.</li></ul>`;
+
+// ===== Extension 2: brand background, glass cards, progress ring, daily message, check-in =====
+document.head.insertAdjacentHTML('beforeend',`<style>
+body{background:
+ radial-gradient(900px 600px at 85% -10%,#7928ffa6,transparent 62%),
+ radial-gradient(700px 500px at -10% 30%,#ff149370,transparent 62%),
+ radial-gradient(800px 600px at 50% 110%,#a855f78c,transparent 62%),
+ linear-gradient(160deg,#10051F,#190B38 55%,#12062a);background-attachment:fixed;min-height:100vh}
+[data-theme=light] body{background:
+ radial-gradient(900px 600px at 85% -10%,#a855f733,transparent 60%),
+ radial-gradient(700px 500px at -10% 30%,#ff149318,transparent 60%),
+ linear-gradient(160deg,#fbf8ff,#f1e8ff);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:auto 0 0 0;height:58vh;z-index:-1;pointer-events:none;opacity:1;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop stop-color='%237928FF'/%3E%3Cstop offset='1' stop-color='%23FF1493'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' fill-opacity='.6' d='M0 220C240 140 420 300 720 230S1200 120 1440 210V320H0Z'/%3E%3Cpath fill='url(%23a)' fill-opacity='.5' d='M0 270C300 200 520 320 820 260S1260 190 1440 250V320H0Z'/%3E%3Cpath fill='none' stroke='%23FF7AD9' stroke-opacity='1' stroke-width='3.5' d='M0 220C240 140 420 300 720 230S1200 120 1440 210'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+[data-theme=light] body:before{opacity:.3}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;
+ background:radial-gradient(#d8b4fe33 1px,transparent 1.5px) 0 0/26px 26px;-webkit-mask:linear-gradient(135deg,#000,transparent 35%);mask:linear-gradient(135deg,#000,transparent 35%)}
+.card,nav.side,.roles,.mobnav{background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card{box-shadow:0 10px 30px #0000002e,inset 0 1px 0 #ffffff14;transition:transform .2s,box-shadow .2s}
+.card.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 34px #7928ff40}
+header{background:linear-gradient(90deg,#190B38,#2a0f5c 60%,#4a1070)}
+.btn{box-shadow:0 6px 18px #ff149340}
+.ring{display:grid;place-items:center;position:relative;width:170px;height:170px;margin:auto}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring b{font:800 2.4rem Inter,sans-serif}.ring span{display:block;text-align:center;font-size:.8rem;color:var(--mu)}
+.hero{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;margin-bottom:14px}
+.msg{font-size:1.15rem;font-weight:700}
+@media(max-width:600px){.hero{grid-template-columns:1fr;text-align:center}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>`);
+const MSG=['كل يوم بلا دخان، رئتك تشكرك.','الرغبة موجة — تطلع وتنزل. استنى خمس دقائق.','فلوسك اليوم في جيبك، مش في الدخان.','مش لازم تكون مثالي، لازم تكمّل.','جسمك يتعافى حتى وأنت راقد.','اللي درته لين توا مش ساهل — افتخر بيه.','اشرب ماء، تحرك شوية، وكمّل يومك.'];
+S.checks=S.checks||{};
+const _home=V.home;
+V.home=()=>{const d=Math.min(90,Math.floor(daysQuit()+7)),C=2*Math.PI*73,td=new Date().toLocaleDateString('en-CA'),ck=S.checks[td];
+const hero=`<div class="card hero"><div class="ring"><svg viewBox="0 0 170 170"><defs><linearGradient id="rg"><stop stop-color="#7928FF"/><stop offset="1" stop-color="#FF1493"/></linearGradient></defs><circle cx="85" cy="85" r="73" stroke="var(--card2)"/><circle cx="85" cy="85" r="73" stroke="url(#rg)" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-d/90)}"/></svg><div><b><bdi>${d}</bdi></b><span>من 90 يوم</span></div></div>
+<div><div class="tag">رسالة اليوم</div><p class="msg">${MSG[new Date().getDay()]}</p>
+${ck?`<p class="lead">سجّلت اليوم: مزاج ${ck.m} • رغبة <bdi>${ck.c}/10</bdi> ✔</p>`:`<p class="lead" style="margin-bottom:6px">كيف يومك؟</p><div class="chips" id="mood">${['ممتاز','باهي','متعب','متوتر'].map(m=>`<button onclick="document.querySelectorAll('#mood button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${m}</button>`).join('')}</div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><span>الرغبة: <b id="ckv">3</b>/10</span><input type="range" min="0" max="10" value="3" id="ckr" style="max-width:220px" oninput="ckv.textContent=this.value"><button class="btn s" onclick="const m=document.querySelector('#mood .on');if(!m)return toast('اختار مزاجك أول');S.checks['${td}']={m:m.textContent,c:+ckr.value};render()">سجّل اليوم</button></div>`}
+<p class="lead" style="margin:8px 0 0">أيام سجّلت فيها: <bdi>${Object.keys(S.checks).length}</bdi></p></div></div>`;
+return _home().replace('</p>','</p>'+hero)};
+
+// ===== Splash + onboarding =====
+const OB=[['استرجع صحتك','جسمك يبدأ يتعافى من أول يوم.'],['خطة تناسبك','تقييم طبي وصيدلاني حسب حالتك.'],['تابع التوفير والتعافي','شوف فلوسك ترجعلك بالدينار.'],['تحكم في الشهية','تغذية علاجية بأكل محلي.'],['احصل على دعم الفريق','SOS ومتابعة من فريق Pharmedex.']];let oi=0;
+function showOb(){onbT.textContent=OB[oi][0];onbD.textContent=OB[oi][1];onbDots.innerHTML=OB.map((_,i)=>`<i class="${i==oi?'on':''}"></i>`).join('');onbNext.textContent=oi<4?'التالي':'ابدأ رحلتك'}
+onbNext.onclick=()=>{if(oi<4){oi++;showOb()}else endOnb('quiz')};
+function endOnb(v){$('#onb').style.display='none';localStorage.setItem('pmx-onb','1');go(v)}
+render();
+setTimeout(()=>{splash.style.opacity=0;setTimeout(()=>{splash.remove();if(!localStorage.getItem('pmx-onb')){$('#onb').style.display='flex';showOb()}},500)},1400);
+</script>
+</body>
+</html>
