@@ -392,13 +392,157 @@ ${ck?`<p class="lead">سجّلت اليوم: مزاج ${ck.m} • رغبة <bdi>
 <p class="lead" style="margin:8px 0 0">أيام سجّلت فيها: <bdi>${Object.keys(S.checks).length}</bdi></p></div></div>`;
 return _home().replace('</p>','</p>'+hero)};
 
+// ===== Extension 3: customer sign-in + full questions, daily program with choices, staff voice appointments =====
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WA='0912591010',WAL='https://wa.me/218912591010';
+const today=()=>new Date().toLocaleDateString('en-CA');
+document.head.insertAdjacentHTML('beforeend',`<style>
+#intake{position:fixed;inset:0;z-index:45;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 14px 30px;
+ background:radial-gradient(900px 600px at 85% -10%,#7928ffa6,transparent 62%),radial-gradient(700px 500px at -10% 40%,#ff149370,transparent 62%),linear-gradient(160deg,#10051F,#190B38)}
+#intake .box{width:100%;max-width:520px;margin:auto;background:#1d0f42e6;border:1px solid #3a2470;border-radius:22px;padding:22px;color:#f3ecff;backdrop-filter:blur(14px)}
+#intake img{width:84px;border-radius:50%;display:block;margin:0 auto 8px}
+#intake h1{text-align:center;font-size:1.35rem}#intake .q{font-size:1.25rem;font-weight:800;margin:14px 0 12px;text-align:center}
+#intake .opts{display:grid;gap:10px}#intake .opts button{padding:14px;border-radius:14px;border:1px solid #3a2470;background:#271457;color:#f3ecff;font-size:1.05rem;cursor:pointer;min-height:52px}
+#intake .opts button.on{background:linear-gradient(90deg,#7928FF,#FF1493);border-color:transparent;font-weight:700}
+#intake .opts.two{grid-template-columns:1fr 1fr}
+#intake input{background:#271457;color:#fff;border:1px solid #3a2470}
+#intake .pb{height:8px;background:#271457;border-radius:99px;overflow:hidden;margin-bottom:6px}#intake .pb i{display:block;height:100%;background:linear-gradient(90deg,#7928FF,#FF1493);transition:width .3s}
+#intake .nav{display:flex;gap:10px;margin-top:16px}#intake .nav .btn{flex:1;min-height:50px;font-size:1.05rem}
+#intake .err{color:#ff8fa3;min-height:1.4em;text-align:center;margin:8px 0 0}
+.wa{display:block;text-align:center;background:#25D366;color:#06301a;font-weight:800;padding:14px;border-radius:14px;text-decoration:none;font-size:1.1rem;margin:10px 0}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:linear-gradient(135deg,#7928FF,#FF1493);color:#fff;font-size:1.6rem;cursor:pointer;flex:none}
+.mic.rec{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px #ff149340}}
+</style>`);
+
+// ---------- 1) Customer sign-in + all questions ----------
+const YN=[['نعم',1],['لا',0]];
+const IQ=[
+ {k:'type',t:'شن تدخن؟',o:[['سجائر','cig'],['شيشة','shisha'],['فيب / إلكترونية','vape'],['أكثر من نوع','mix']]},
+ {k:'perDay',t:'كم سيجارة (أو مرة) في اليوم؟',o:[['5 أو أقل',5],['10',10],['15',15],['20 (علبة)',20],['30',30],['40 أو أكثر',40]],num:'أو اكتب العدد'},
+ {k:'price',t:'كم سعر العلبة بالدينار؟',o:[['5',5],['8',8],['10',10],['15',15],['20',20]],num:'أو اكتب السعر'},
+ {k:'years',t:'من كم سنة تدخن؟',o:[['أقل من سنة',0.5],['1–5 سنين',3],['6–10 سنين',8],['11–20 سنة',15],['أكثر من 20',25]]},
+ {k:'f1',t:'بعد ما تنوض من النوم، امتى أول سيجارة؟',o:[['خلال 5 دقائق',3],['6–30 دقيقة',2],['31–60 دقيقة',1],['بعد ساعة',0]],cig:1},
+ {k:'f2',t:'صعب عليك تمتنع في الأماكن الممنوعة؟',o:YN,two:1,cig:1},
+ {k:'f3',t:'أي سيجارة أصعب تسيبها؟',o:[['أول سيجارة الصبح',1],['أي سيجارة ثانية',0]],cig:1},
+ {k:'f5',t:'تدخن أكثر في أول ساعات الصبح؟',o:YN,two:1,cig:1},
+ {k:'f6',t:'تدخن حتى وأنت مريض في الفراش؟',o:YN,two:1,cig:1},
+ {k:'tries',t:'حاولت تسيب الدخان قبل؟',o:[['ولا مرة','ولا مرة'],['مرة وحدة','مرة'],['2–3 مرات','2–3 مرات'],['أكثر','أكثر من 3']]},
+ {k:'longest',t:'أطول مدة قعدت بلا دخان؟',o:[['ما جربتش','ما جربتش'],['أيام','أيام'],['أسابيع','أسابيع'],['شهور','شهور'],['أكثر من سنة','أكثر من سنة']]},
+ {k:'why',t:'علاش رجعت للدخان؟ (اختار كل اللي ينطبق)',m:1,o:['توتر وضغط','أصحاب مدخنين','زيادة الوزن','أعراض الانسحاب','مناسبة أو سهرة','ما حاولتش قبل']},
+ {k:'trig',t:'امتى تدخن أكثر؟ (اختار كل اللي ينطبق)',m:1,o:['مع القهوة','بعد الأكل','وقت التوتر','في العمل','وقت الملل','مع الأصحاب','في السيارة']},
+ {k:'home',t:'فيه مدخنين معاك في الحوش؟',o:[['نعم','نعم'],['لا','لا']],two:1},
+ {k:'motive',t:'شن أهم سبب يخليك تبي تسيب الدخان؟',o:[['صحتي','صحتي'],['أولادي وأهلي','أولادي وأهلي'],['الفلوس','الفلوس'],['الرياضة واللياقة','اللياقة'],['نصيحة الطبيب','نصيحة الطبيب']]},
+ {k:'ready',t:'قداش أنت مستعد تسيب الدخان توا؟',r:1},
+ {k:'conf',t:'قداش واثق إنك تقدر؟',r:1}
+];
+let IS=-1,IA={};
+const iqList=()=>IQ.filter(q=>!q.cig||IA.type=='cig');
+function intake(){let e=$('#intake');if(!e){e=document.createElement('div');e.id='intake';document.body.appendChild(e)}
+ const L=iqList(),logo=document.querySelector('header img').src;let h='';
+ if(IS==-1){h=`<img src="${logo}" alt=""><h1>Pharmedex Quit</h1><p style="text-align:center;color:#d8b4fe;margin:0 0 10px">90 يومًا نحو حياة بلا تدخين</p>
+  <label>الاسم</label><input id="iname" autocomplete="name" placeholder="اسمك" value="${esc(IA.name||'')}">
+  <label>رقم التليفون</label><input id="iphone" type="tel" inputmode="tel" dir="ltr" placeholder="09XXXXXXXX" value="${esc(IA.phone||'')}">
+  <label style="font-weight:400;margin-top:14px"><input type="checkbox" id="iage" style="width:auto"> عمري 18 سنة أو أكثر، وموافق على حفظ إجاباتي على هذا الجهاز</label>
+  <p class="err" id="ierr"></p><div class="nav"><button class="btn" onclick="iStart()">ابدأ الأسئلة</button></div>
+  <p style="text-align:center;color:#b9a7dc;font-size:.85rem;margin:12px 0 0">أسئلة بسيطة بالاختيارات، دقيقتين بس.</p>`}
+ else if(IS<L.length){const q=L[IS],v=IA[q.k];
+  h=`<div class="pb"><i style="width:${(IS+1)/L.length*100}%"></i></div><p style="text-align:center;color:#b9a7dc;margin:0"><bdi>${IS+1} / ${L.length}</bdi></p><p class="q">${q.t}</p>`;
+  if(q.r)h+=`<div class="big" id="irv">${v??7}</div><input type="range" min="0" max="10" value="${v??7}" oninput="irv.textContent=this.value;IA['${q.k}']=+this.value"><p style="display:flex;justify-content:space-between;color:#b9a7dc"><span>أبداً</span><span>جداً</span></p>`;
+  else if(q.m)h+=`<div class="opts">${q.o.map((o,i)=>`<button class="${(v||[]).includes(o)?'on':''}" onclick="iMulti(${i})">${o}</button>`).join('')}</div>`;
+  else h+=`<div class="opts ${q.two?'two':''}">${q.o.map((o,i)=>`<button class="${v===o[1]?'on':''}" onclick="iPick(${i})">${o[0]}</button>`).join('')}</div>${q.num?`<input id="inum" type="number" inputmode="decimal" min="0" placeholder="${q.num}" style="margin-top:10px" value="${q.o.some(o=>o[1]===v)||v==null?'':v}">`:''}`;
+  h+=`<p class="err" id="ierr"></p><div class="nav"><button class="btn g" style="color:#fff" onclick="IS--;intake()">رجوع</button><button class="btn" onclick="iNext()">${IS==L.length-1?'اعرض النتيجة':'التالي'}</button></div>`}
+ else h=iResult();
+ e.innerHTML=`<div class="box">${h}</div>`;e.scrollTop=0}
+function iStart(){const n=iname.value.trim(),p=iphone.value.replace(/[\s-]/g,'');if(n.length<2)return ierr.textContent='اكتب اسمك.';
+ if(!/^(\+?218|0)?9[1-5]\d{7}$/.test(p))return ierr.textContent='اكتب رقم تليفون ليبي صحيح، مثل 0912345678.';
+ if(!iage.checked)return ierr.textContent='البرنامج للبالغين 18 سنة فأكثر — علّم على المربع.';IA.name=n;IA.phone=p;IS=0;intake()}
+function iPick(i){const q=iqList()[IS];IA[q.k]=q.o[i][1];IS++;intake()}
+function iMulti(i){const q=iqList()[IS],a=IA[q.k]=IA[q.k]||[],o=q.o[i],x=a.indexOf(o);x<0?a.push(o):a.splice(x,1);intake()}
+function iNext(){const q=iqList()[IS],n=$('#inum');if(n&&+n.value>0)IA[q.k]=+n.value;if(q.r&&IA[q.k]==null)IA[q.k]=7;
+ if(IA[q.k]==null||(q.m&&!IA[q.k].length))return ierr.textContent='اختار إجابة باش نكملوا.';IS++;intake()}
+function iScore(){if(IA.type!='cig')return null;const n=IA.perDay;return IA.f1+IA.f2+IA.f3+IA.f5+IA.f6+(n<=10?0:n<=20?1:n<=30?2:3)}
+function iSummary(){const s=iScore();return `Pharmedex Quit — إجاباتي\nالاسم: ${IA.name}\nالتليفون: ${IA.phone}\nالنوع: ${({cig:'سجائر',shisha:'شيشة',vape:'فيب',mix:'أكثر من نوع'})[IA.type]}\nفي اليوم: ${IA.perDay}\nسعر العلبة: ${IA.price} د.ل\nسنوات التدخين: ${IA.years}\n${s!=null?'درجة الاعتماد: '+s+'/10\n':''}محاولات سابقة: ${IA.tries}\nأطول مدة: ${IA.longest}\nسبب الرجوع: ${IA.why.join('، ')}\nالمحفزات: ${IA.trig.join('، ')}\nمدخنين في البيت: ${IA.home}\nالدافع: ${IA.motive}\nالاستعداد: ${IA.ready}/10\nالثقة: ${IA.conf}/10`}
+function iResult(){const s=iScore(),lv=s==null?'':s<=2?'منخفض جداً':s<=4?'منخفض':s==5?'متوسط':s<=7?'مرتفع':'مرتفع جداً',yr=Math.round(IA.price*1000/20)*IA.perDay*365;
+ return `<h1>يعطيك الصحة يا ${esc(IA.name)}</h1>
+ ${s!=null?`<p style="text-align:center;margin:6px 0 0;color:#b9a7dc">مستوى الاعتماد التقديري</p><div class="big">${s}/10</div><p style="text-align:center;margin:0"><b>${lv}</b> — تقدير، مش تشخيص.</p>`:'<p style="text-align:center">سجّلنا إجاباتك. الطبيب يكمل التقييم معاك.</p>'}
+ <p style="text-align:center">الدخان ياخذ منك تقريباً <b>${lyd(yr)}</b> في السنة.</p>
+ <div class="note okn" style="background:#271457">للتواصل والاستفسار تواصل على واتساب <b><bdi>${WA}</bdi></b> عشان تخش <b>جروب الإقلاع عن التدخين</b>.</div>
+ <a class="wa" href="${WAL}" target="_blank" rel="noopener">افتح واتساب <bdi>${WA}</bdi></a>
+ <button class="btn g" style="width:100%;color:#fff;min-height:48px" onclick="iCopy(this)">انسخ إجاباتي باش نبعتها في الواتساب</button>
+ <div class="nav"><button class="btn" onclick="iDone()">ابدأ البرنامج</button></div>`}
+function iCopy(b){const t=iSummary();try{navigator.clipboard.writeText(t).then(()=>b.textContent='تم النسخ ✔ الصقها في الواتساب',()=>iCopyFb(b,t))}catch(e){iCopyFb(b,t)}}
+function iCopyFb(b,t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.rows=8;a.style.marginTop='10px';b.after(a);a.select();b.textContent='حدّد النص وانسخه'}
+function iDone(){S.user={name:IA.name,phone:IA.phone,at:today()};S.intake=IA;S.perDay=IA.perDay;S.packPrice=Math.round(IA.price*1000);S.packSize=20;
+ S.quitDate=today();S.smoked=[];S.cravings=[];S.checks={};S.role='patient';S.view='home';$('#intake').remove();render();scrollTo(0,0)}
+
+// ---------- 2) Daily program: the app gives the plan, the person just picks ----------
+const PLAN=[['جهّز روحك','ارمي الولاعات والطفايات من الحوش والسيارة.','اكتب 3 أسباب تخليك تسيب الدخان وحطها قدامك.','قول لواحد قريب منك إنك بديت.','غيّر مكان قهوة الصبح اليوم.','جهّز بدائل: ماء، علكة بلا سكر، مكسرات.','اختار نشاط بدل السيجارة بعد الأكل: مشي 5 دقائق.','راجع محفزاتك: امتى تدخن أكثر؟ جهّز خطة لكل وقت.'],
+ ['أيام الإقلاع','أول ما تحس بالرغبة: استنى 5 دقائق واشرب ماء.','تنفس: شهيق 4، كتم 4، زفير 6 — خمس مرات.','ابعد عن قعدة المدخنين اليوم.','امشي 15 دقيقة بعد الغداء.','بدّل قهوة العصر بشاهي أخضر أو عصير.','نام بكري — التعب يقوّي الرغبة.','حط فلوس الدخان متاع اليوم في حصّالة.'],
+ ['ثبّت العادة','جرّب رياضة خفيفة 20 دقيقة.','كُل فطور فيه بروتين: بيض أو تونة.','سجّل وزنك مرة هذا الأسبوع.','اشرب 8 أكواب ماء.','كلّم صاحب يشجعك.','نظّف سيارتك من ريحة الدخان.','جازي روحك بحاجة من فلوس التوفير.'],
+ ['كمّل الطريق','راجع أسباب إقلاعك.','جرّب أكلة صحية جديدة.','امشي 30 دقيقة.','ساعد حد ثاني يبي يسيب الدخان.','احسب كم وفرت وحدد هدف جديد.','تعامل مع التوتر بالتنفس مش بالسيجارة.','نام 7 ساعات.'],
+ ['احمي إنجازك','اكتب شن تعلمت من رحلتك.','جهّز رد جاهز لما حد يعرض عليك سيجارة.','خطط لمكافأة يوم 90.','راجع خريطة محفزاتك.','زيد نشاطك الرياضي.','شارك إنجازك مع أهلك.','حدد خطتك بعد 90 يوم.']];
+function mission(){const d=Math.floor(daysQuit())+1,p=d<=7?0:d<=14?1:d<=30?2:d<=60?3:4;return{d,ph:PLAN[p][0],m:PLAN[p][1+(d-1)%7]}}
+const FB={none:'يوم نظيف! كل يوم زي هذا يقوّيك. كمّل.',less:'نقّصت — وهذا تقدّم حقيقي. بكرة نقّص أكثر.',same:'يوم صعب، وعادي يصير. المهم ما توقفش. بكرة نبدوا من جديد.'};
+let DC={};
+function daySet(k,v,multi){if(multi){const a=DC[k]=DC[k]||[],x=a.indexOf(v);x<0?a.push(v):a.splice(x,1)}else DC[k]=v;render()}
+function daySave(){if(!DC.s)return toast('اختار كيف كان يومك مع الدخان');if(!DC.m)return toast('اختار مزاجك');
+ if(DC.s!='none'){const n=DC.s=='same'?S.perDay:(DC.n||1);S.smoked.push({d:new Date().toISOString(),n,trig:DC.trig||'أخرى'})}
+ S.checks[today()]={...DC,c:+($('#ckr')?.value||0)};DC={};render();toast('تم تسجيل يومك')}
+const chip=(k,v,l,multi)=>`<button class="${multi?(DC[k]||[]).includes(v)?'on':'':DC[k]===v?'on':''}" onclick="daySet('${k}','${v}',${multi?1:0})">${l||v}</button>`;
+V.home=()=>{const d=Math.min(90,Math.floor(daysQuit())+1),C=2*Math.PI*73,ck=S.checks[today()],mi=mission(),u=S.user;
+ const ring=`<div class="ring"><svg viewBox="0 0 170 170"><defs><linearGradient id="rg"><stop stop-color="#7928FF"/><stop offset="1" stop-color="#FF1493"/></linearGradient></defs><circle cx="85" cy="85" r="73" stroke="var(--card2)"/><circle cx="85" cy="85" r="73" stroke="url(#rg)" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-d/90)}"/></svg><div><b><bdi>${d}</bdi></b><span>من 90 يوم</span></div></div>`;
+ const prog=`<div class="card hero">${ring}<div><div class="tag">برنامج اليوم ${d} — ${mi.ph}</div><p class="msg">${mi.m}</p>
+ ${ck?`<div class="note okn" style="margin:6px 0">${FB[ck.s]}</div><p class="lead" style="margin:0">سجّلت اليوم ✔ — مزاج ${ck.m} • رغبة <bdi>${ck.c}/10</bdi></p>`:
+ `<p class="lead" style="margin:8px 0 4px"><b>كيف كان يومك مع الدخان؟</b></p><div class="chips">${chip('s','none','ما دخنتش')}${chip('s','less','دخنت أقل')}${chip('s','same','دخنت كالعادة')}</div>
+ ${DC.s=='less'?`<p class="lead" style="margin:8px 0 4px">كم سيجارة تقريباً؟</p><div class="chips">${[1,3,5,10].map(n=>`<button class="${DC.n===n?'on':''}" onclick="DC.n=${n};render()">${n}</button>`).join('')}</div>`:''}
+ ${DC.s&&DC.s!='none'?`<p class="lead" style="margin:8px 0 4px">شن اللي خلاك تدخن؟</p><div class="chips">${['قهوة','توتر','بعد الأكل','مع الأصحاب','ملل','عمل'].map(t=>chip('trig',t)).join('')}</div>`:''}
+ <p class="lead" style="margin:8px 0 4px">شن درت اليوم بدل السيجارة؟</p><div class="chips">${['شربت ماء','مشيت','علكة','تنفست','كلمت حد','ولا شي'].map(t=>chip('alt',t,0,1)).join('')}</div>
+ <p class="lead" style="margin:8px 0 4px">مزاجك؟</p><div class="chips">${['ممتاز','باهي','متعب','متوتر'].map(t=>chip('m',t)).join('')}</div>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><span>الرغبة: <b id="ckv">${DC.c??3}</b>/10</span><input type="range" min="0" max="10" value="${DC.c??3}" id="ckr" style="max-width:220px" oninput="ckv.textContent=this.value;DC.c=+this.value"><button class="btn" onclick="daySave()">سجّل يومي</button></div>`}
+ <p class="lead" style="margin:10px 0 0">أيام سجّلت فيها: <bdi>${Object.keys(S.checks).length}</bdi> • للاستفسار وجروب الإقلاع: <a href="${WAL}" target="_blank" rel="noopener" style="color:var(--pk);font-weight:700">واتساب <bdi>${WA}</bdi></a></p></div></div>`;
+ return _home().replace('أهلاً بك 👋',u?'أهلاً '+esc(u.name):'أهلاً بك').replace('</p>','</p>'+prog)};
+phaseHTML=function(){const d=Math.floor(daysQuit())+1,P=[[7,'التحضير'],[14,'الإقلاع'],[30,'التثبيت'],[60,'الاستمرار'],[90,'الوقاية']];const c=P.find(p=>d<=p[0])||P[4];return `<b>${c[1]}</b> — اليوم ${N(Math.min(90,d))} من 90<div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,d/90*100)}%"></i></div>`};
+
+// ---------- 3) Staff: free appointments, typed or by voice ----------
+const AW={'واحده':1,'واحدة':1,'وحده':1,'وحدة':1,'ثنتين':2,'اثنين':2,'زوز':2,'ثلاثه':3,'ثلاثة':3,'تلاته':3,'اربعه':4,'أربعة':4,'اربعة':4,'خمسه':5,'خمسة':5,'سته':6,'ستة':6,'سبعه':7,'سبعة':7,'ثمانيه':8,'ثمانية':8,'تمانيه':8,'تسعه':9,'تسعة':9,'عشره':10,'عشرة':10,'حداشر':11,'احدعشر':11,'اطناشر':12,'اثناعشر':12,'طناشر':12};
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function parseAppt(t){t=t.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\s+/g,' ').trim();const raw=t;t=t.replace(/[إأآ]/g,'ا');
+ let h=null,mn=0,m=t.match(/(\d{1,2})\s*[:٫.]\s*(\d{2})/);if(m){h=+m[1];mn=+m[2]}else{m=t.match(/(?:الساعه|الساعة|ساعه|ساعة)\s*(\d{1,2})/)||t.match(/(\d{1,2})/);if(m)h=+m[1];
+  else for(const w in AW){if(t.includes(w.replace(/[إأآ]/g,'ا'))){h=AW[w];break}}}
+ if(h==null)return null;if(/ونص|و نص|والنصف/.test(t))mn=30;else if(/وربع|و ربع/.test(t))mn=15;else if(/الا ربع|إلا ربع/.test(t)){h-=1;mn=45}else if(/وثلث/.test(t))mn=20;
+ if(/مساء|العصر|المغرب|الليل|العشي|عشيه|عشية|بعد الظهر/.test(t)){if(h<12)h+=12}else if(/الظهر/.test(t)){if(h<11)h+=12}else if(!/الصبح|صباح|الفجر/.test(t)&&h>=1&&h<=7)h+=12;
+ const dt=new Date();if(/بعد (بكره|بكرة|غدوه|غدوة|غدا)/.test(t))dt.setDate(dt.getDate()+2);else if(/بكره|بكرة|غدوه|غدوة|غدا/.test(t))dt.setDate(dt.getDate()+1);
+ else{const i=WD.findIndex(w=>t.includes(w.replace(/[إأآ]/g,'ا')));if(i>=0){let k=(i-dt.getDay()+7)%7;if(k==0&&!/اليوم/.test(t))k=7;dt.setDate(dt.getDate()+k)}else if(!/اليوم/.test(t)&&$('#fd')?.value){const p=$('#fd').value.split('-');dt.setFullYear(+p[0],p[1]-1,+p[2])}}
+ const type=/تغذ/.test(t)?'تغذوي':/صيدل/.test(t)?'صيدلاني':/سلوك/.test(t)?'دعم سلوكي':/انتكاس/.test(t)?'وقاية من الانتكاس':/متابع/.test(t)?'متابعة الإقلاع':'طبي';
+ let nm=(raw.match(/(?:موعد|للمريض|المريض|مع)\s+(.+?)(?=\s+(?:اليوم|بكره|بكرة|غدوه|غدوة|غدا|بعد|يوم|الساعه|الساعة|ساعه|ساعة|على|في|متابع|تغذ|صيدل|طبي|\d)|$)/)||[])[1]||'';
+ return{t:dt.toLocaleDateString('en-CA')+'T'+String(h%24).padStart(2,'0')+':'+String(mn).padStart(2,'0'),type,user:nm.trim()}}
+function addAppt(a){if(!a||!a.t)return toast('ما فهمتش الساعة — قول مثلاً: موعد أحمد بكرة الساعة 5 ونص');if(S.appts.some(x=>x.t==a.t))return toast('فيه موعد في نفس الوقت: '+a.t.replace('T',' '));
+ S.appts.push({t:a.t,type:a.type,who:'الفريق',user:a.user||'بدون اسم'});S.appts.sort((x,y)=>x.t<y.t?-1:1);render();toast('تم: '+(a.user||'موعد')+' — '+a.t.replace('T',' '))}
+function sayAppt(){const t=$('#ft').value.trim();if(!t)return toast('اكتب أو قول الموعد');addAppt(parseAppt(t))}
+function manAppt(){if(!fd.value||!fh.value)return toast('اختار اليوم والساعة');addAppt({t:fd.value+'T'+fh.value,type:fty.value,user:fn.value.trim()})}
+let REC=null;
+function mic(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('المتصفح هذا ما يدعمش الصوت — استعمل Chrome أو Safari، أو اكتب الموعد');
+ if(REC){REC.stop();return}REC=new SR();REC.lang='ar-LY';REC.interimResults=true;b.classList.add('rec');
+ REC.onresult=e=>{const r=e.results[e.results.length-1];$('#ft').value=r[0].transcript;if(r.isFinal){REC.stop();sayAppt()}};
+ REC.onerror=e=>toast(e.error=='not-allowed'?'اسمح للموقع باستعمال الميكروفون':'ما سمعتش كويس — جرّب مرة ثانية');
+ REC.onend=()=>{REC=null;document.querySelector('.mic')?.classList.remove('rec')};try{REC.start()}catch(e){REC=null;b.classList.remove('rec')}}
+const _book=V.booking;
+V.booking=()=>S.role=='patient'?_book():`<h1>المواعيد</h1><p class="lead">أدخل أي موعد في أي ساعة — بالصوت أو بالكتابة. توقيت Africa/Tripoli.</p>
+ <div class="card"><h2 style="margin-top:0">بالصوت</h2><div style="display:flex;gap:12px;align-items:center"><button class="mic" onclick="mic(this)" title="اضغط وتكلم" aria-label="تسجيل صوتي">🎤</button>
+ <div style="flex:1"><input id="ft" placeholder="مثال: موعد أحمد بكرة الساعة 5 ونص متابعة" onkeydown="if(event.key=='Enter')sayAppt()"><p class="lead" style="margin:6px 0 0;font-size:.85rem">اضغط الميكروفون وقول الاسم واليوم والساعة — يدخل طول. أو اكتبها واضغط Enter.</p></div><button class="btn" onclick="sayAppt()">أدخل</button></div>
+ <h2>يدوي</h2><div class="row"><div><label>الاسم</label><input id="fn" placeholder="اسم المريض"></div><div><label>النوع</label><select id="fty">${['طبي','صيدلاني','تغذوي','متابعة الإقلاع','دعم سلوكي','وقاية من الانتكاس'].map(t=>`<option>${t}</option>`).join('')}</select></div>
+ <div><label>اليوم</label><input id="fd" type="date" value="${today()}"></div><div><label>الساعة</label><input id="fh" type="time" value="17:00"></div></div><button class="btn s" style="margin-top:10px" onclick="manAppt()">أضف الموعد</button></div>
+ <h2>المحجوز (${S.appts.length})</h2><table><tr><th>الوقت</th><th>المريض</th><th>النوع</th><th></th></tr>${S.appts.map((a,i)=>`<tr><td><bdi>${a.t.replace('T',' ')}</bdi></td><td>${esc(a.user)}</td><td>${a.type}</td><td><button class="btn g s" onclick="S.appts.splice(${i},1);render()">حذف</button></td></tr>`).join('')||'<tr><td colspan=4>لا مواعيد بعد</td></tr>'}</table>
+ <div class="note">المواعيد تتحفظ في هذا المتصفح فقط — استعمل نفس الجهاز دائماً. الزبون لا يراها.</div>`;
+A.booking=()=>{if(S.role=='patient')slots()};
+
 // ===== Splash + onboarding =====
 const OB=[['استرجع صحتك','جسمك يبدأ يتعافى من أول يوم.'],['خطة تناسبك','تقييم طبي وصيدلاني حسب حالتك.'],['تابع التوفير والتعافي','شوف فلوسك ترجعلك بالدينار.'],['تحكم في الشهية','تغذية علاجية بأكل محلي.'],['احصل على دعم الفريق','SOS ومتابعة من فريق Pharmedex.']];let oi=0;
 function showOb(){onbT.textContent=OB[oi][0];onbD.textContent=OB[oi][1];onbDots.innerHTML=OB.map((_,i)=>`<i class="${i==oi?'on':''}"></i>`).join('');onbNext.textContent=oi<4?'التالي':'ابدأ رحلتك'}
 onbNext.onclick=()=>{if(oi<4){oi++;showOb()}else endOnb('quiz')};
 function endOnb(v){$('#onb').style.display='none';localStorage.setItem('pmx-onb','1');go(v)}
 render();
-setTimeout(()=>{splash.style.opacity=0;setTimeout(()=>{splash.remove();if(!localStorage.getItem('pmx-onb')){$('#onb').style.display='flex';showOb()}},500)},1400);
+setTimeout(()=>{splash.style.opacity=0;setTimeout(()=>{splash.remove();if(!S.user&&location.hash!='#staff')intake()},500)},1400);
 </script>
 </body>
 </html>
